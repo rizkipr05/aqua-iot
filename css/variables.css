@@ -1,0 +1,90 @@
+/**
+ * Aqua Guardian - Light Blue Aquarium Studio Design Tokens
+ * Crisp #c7e4ff sky-aqua canvas (zero plain white), deep ocean #09203f ink,
+ * vibrant #004cd6 cobalt accent, and Funnel Display + Inter typography.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Core Aquatic Light-Blue Palette */
+  --ts-white: #ffffff;
+  --ts-black: #09203f;
+  --ts-blue: #004cd6;
+  --ts-blue-hover: #0038a8;
+  --ts-gray-bg: #b6dcff;
+  --ts-muted: #294d7a;
+  --ts-rule: #8fc1f2;
+
+  /* Brand Palette */
+  --brand-navy: #09203f;
+  --brand-navy-light: #163761;
+  --brand-primary: #004cd6;
+  --brand-primary-hover: #0038a8;
+  --brand-primary-light: #afd8ff;
+  --brand-primary-border: #76b4f5;
+
+  /* Light Blue Canvas & Translucent Aqua Glass Surfaces (Zero White) */
+  --bg-app: #c7e4ff;
+  --bg-app-top: #d8eeff;
+  --bg-app-bottom: #b3daff;
+  --bg-surface: #d7ecff;
+  --bg-surface-secondary: #b6dcff;
+  --bg-surface-hover: #a1d1ff;
+
+  /* Typography Colors (WCAG AA >= 4.5:1 on #c7e4ff & #b6dcff) */
+  --text-main: #09203f;
+  --text-secondary: #163761;
+  --text-muted: #294d7a;
+  --text-subtle: #335887;
+  --text-white: #ffffff;
+
+  /* Borders & Cool Aqua Hairline Dividers */
+  --border-rule: #8fc1f2;
+  --border-subtle: #9ecaf5;
+  --border-strong: #6ba8e8;
+  --border-focus: #004cd6;
+
+  /* Harmonized Status Colors */
+  --status-normal: #046c4e;
+  --status-normal-bg: #bceee0;
+  --status-normal-border: #74d3b6;
+
+  --status-warning: #9a4406;
+  --status-warning-bg: #fce7b2;
+  --status-warning-border: #eab65c;
+
+  --status-critical: #b91c1c;
+  --status-critical-bg: #fbd5d5;
+  --status-critical-border: #f29b9b;
+
+  --status-info: #004cd6;
+  --status-info-bg: #afd8ff;
+  --status-info-border: #76b4f5;
+
+  /* Typography */
+  --font-display: "Funnel Display", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Cool Ocean-Tinted Shadows */
+  --shadow-xs: 0 1px 3px rgba(9, 32, 63, 0.06);
+  --shadow-card: 0 2px 6px rgba(9, 32, 63, 0.06);
+  --shadow-sm: 0 4px 12px rgba(9, 32, 63, 0.08);
+  --shadow-md: 0 12px 30px rgba(9, 32, 63, 0.12);
+  --shadow-lg: 0 20px 44px rgba(9, 32, 63, 0.16);
+
+  /* Radii */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  /* Motion Curves */
+  --ease-editorial: cubic-bezier(0.16, 1, 0.2, 1);
+  --ease-capsule: cubic-bezier(0.76, 0, 0.24, 1);
+
+  /* Full Screen Editorial Container */
+  --layout-width: 1520px;
+}

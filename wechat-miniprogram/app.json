@@ -1,0 +1,46 @@
+{
+  "pages": [
+    "pages/dashboard/index",
+    "pages/detail/index",
+    "pages/alerts/index",
+    "pages/guide/index",
+    "pages/settings/index"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTitleText": "Aqua Guardian",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f8fafc"
+  },
+  "tabBar": {
+    "color": "#64748b",
+    "selectedColor": "#0284c7",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/dashboard/index",
+        "text": "Dashboard"
+      },
+      {
+        "pagePath": "pages/detail/index",
+        "text": "Analytics"
+      },
+      {
+        "pagePath": "pages/alerts/index",
+        "text": "Alarms"
+      },
+      {
+        "pagePath": "pages/guide/index",
+        "text": "Standards"
+      },
+      {
+        "pagePath": "pages/settings/index",
+        "text": "Settings"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Incident Log & Alarms - Aqua Guardian</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/navbar.css">
+  <link rel="stylesheet" href="css/alerts.css">
+</head>
+<body>
+
+  <div class="app-viewport">
+    
+    <!-- Unified Single-Tier Header -->
+    <header class="app-header-system">
+      <div class="header-container-fluid">
+        <div class="header-left-group">
+          <a href="index.html" class="brand-anchor">
+            <div class="brand-icon-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            </div>
+            <div class="brand-title-group">
+              <span class="brand-title-text">AQUA GUARDIAN</span>
+              <span class="brand-version-tag">LIGHT IOT</span>
+            </div>
+          </a>
+
+          <div class="header-nav-divider"></div>
+
+          <nav class="header-nav-links">
+            <a href="index.html" class="nav-tier-tab">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+              <span class="nav-roll-wrap"><span class="nav-roll-text">Dashboard</span><span class="nav-roll-clone" aria-hidden="true">Dashboard</span></span>
+            </a>
+            <a href="detail.html" class="nav-tier-tab">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              <span class="nav-roll-wrap"><span class="nav-roll-text">Sensor Analytics</span><span class="nav-roll-clone" aria-hidden="true">Sensor Analytics</span></span>
+            </a>
+            <a href="alerts.html" class="nav-tier-tab active">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span class="nav-roll-wrap"><span class="nav-roll-text">Incidents &amp; Alarms</span><span class="nav-roll-clone" aria-hidden="true">Incidents &amp; Alarms</span></span>
+            </a>
+            <a href="guide.html" class="nav-tier-tab">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <span class="nav-roll-wrap"><span class="nav-roll-text">Target Standards</span><span class="nav-roll-clone" aria-hidden="true">Target Standards</span></span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="header-right-group">
+          <div class="live-stream-badge">
+            <span class="live-stream-pulse"></span>
+            <span id="gatewayStatusText">Gateway Online</span>
+          </div>
+          <div class="header-sync-pill"><span id="lastSyncText">Synced 04:00:00</span></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content-fluid">
+      <div class="section-heading-bar">
+        <div>
+          <h2 class="section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>Incident Log & Threshold Alarms Command Center</span>
+          </h2>
+          <p class="section-subtitle">Automated event triggers, hardware relay actions, and technician intervention records</p>
+        </div>
+      </div>
+
+      <!-- Top Summary Metrics -->
+      <div class="incidents-overview-grid">
+        <div class="incident-metric-card">
+          <div class="incident-metric-icon" style="background-color: var(--status-warning-bg); color: var(--status-warning);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <div class="incident-metric-content">
+            <span class="incident-metric-val" id="metricActiveWarnings">2</span>
+            <span class="incident-metric-label">Active Warnings</span>
+          </div>
+        </div>
+
+        <div class="incident-metric-card">
+          <div class="incident-metric-icon" style="background-color: var(--status-critical-bg); color: var(--status-critical);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div class="incident-metric-content">
+            <span class="incident-metric-val" id="metricUnresolved">1</span>
+            <span class="incident-metric-label">Unresolved Issues</span>
+          </div>
+        </div>
+
+        <div class="incident-metric-card">
+          <div class="incident-metric-icon" style="background-color: var(--brand-primary-light); color: var(--brand-primary);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>
+          </div>
+          <div class="incident-metric-content">
+            <span class="incident-metric-val" id="metricTotalRecords">3</span>
+            <span class="incident-metric-label">Logged Events</span>
+          </div>
+        </div>
+
+        <div class="incident-metric-card">
+          <div class="incident-metric-icon" style="background-color: var(--status-normal-bg); color: var(--status-normal);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="incident-metric-content">
+            <span class="incident-metric-val" id="metricResolvedToday">6</span>
+            <span class="incident-metric-label">Auto-Mitigated Today</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-Column Workspace Split -->
+      <div class="incidents-workspace-split">
+        <div>
+          <div class="incidents-toolbar">
+            <div class="alert-filter-controls">
+              <button class="alert-filter-chip active" data-filter="all" onclick="App.filterAlerts('all')">
+                <span>All Records</span>
+                <span class="filter-count-pill" id="filterCountAll">3</span>
+              </button>
+              <button class="alert-filter-chip" data-filter="unresolved" onclick="App.filterAlerts('unresolved')">
+                <span>Unresolved</span>
+                <span class="filter-count-pill" id="filterCountUnresolved">1</span>
+              </button>
+              <button class="alert-filter-chip" data-filter="warning" onclick="App.filterAlerts('warning')">
+                <span>Critical Warnings</span>
+                <span class="filter-count-pill" id="filterCountWarning">2</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="farm-alerts-stack" id="farmAlertsStack"></div>
+        </div>
+
+        <!-- Right Advisory Sidebar -->
+        <div class="incident-sidebar-panel">
+          <div class="advisory-card">
+            <div class="advisory-card-header">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>Aquarium Mitigation Protocol</span>
+            </div>
+            <div class="advisory-step-list">
+              <div class="advisory-step-item">
+                <span class="advisory-step-num">1</span>
+                <div class="advisory-step-text">
+                  <strong>Float Switch Low Water (State 0):</strong>
+                  Pushes immediate MQTT alarm to TJC Serial Touch Screen; top up dechlorinated water.
+                </div>
+              </div>
+              <div class="advisory-step-item">
+                <span class="advisory-step-num">2</span>
+                <div class="advisory-step-text">
+                  <strong>DS18B20 Temperature (&gt; 30.0 °C):</strong>
+                  Alerts operator to verify aquarium cooling and reduce BH1750-monitored lighting duration.
+                </div>
+              </div>
+              <div class="advisory-step-item">
+                <span class="advisory-step-num">3</span>
+                <div class="advisory-step-text">
+                  <strong>Elevated Turbidity (&gt; 25 NTU):</strong>
+                  Reduces Servo Motor Fish Feeder portion and flags mechanical filter cleaning.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="advisory-card">
+            <div class="advisory-card-header">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>
+              <span>ESP32 Hardware &amp; Interfaces</span>
+            </div>
+            <div>
+              <div class="relay-status-row">
+                <span class="relay-name">ESP32 Wi-Fi &amp; MQTT Interface</span>
+                <span class="relay-state-active">● Connected</span>
+              </div>
+              <div class="relay-status-row">
+                <span class="relay-name">ESP32-S3 OV2640 HTTP Upload</span>
+                <span class="relay-state-active">● Ready</span>
+              </div>
+              <div class="relay-status-row">
+                <span class="relay-name">Servo Motor Fish Feeder</span>
+                <span class="relay-state-active">● Armed (Auto)</span>
+              </div>
+              <div class="relay-status-row">
+                <span class="relay-name">TJC Serial Touch Screen (HMI)</span>
+                <span class="relay-state-active">● UART Synced</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- WeChat Bottom Bar -->
+    <nav class="wechat-tab-bar">
+      <a href="index.html" class="tab-item">
+        <div class="tab-icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg></div>
+        <span class="tab-text">Dashboard</span>
+      </a>
+      <a href="detail.html" class="tab-item">
+        <div class="tab-icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+        <span class="tab-text">Analytics</span>
+      </a>
+      <a href="alerts.html" class="tab-item active">
+        <div class="tab-icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        <span class="tab-text">Alarms</span>
+      </a>
+      <a href="guide.html" class="tab-item">
+        <div class="tab-icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+        <span class="tab-text">Standards</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script src="js/icons.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/mockData.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/alerts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

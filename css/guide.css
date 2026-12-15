@@ -1,0 +1,155 @@
+/**
+ * Aqua Guardian - Light Work Studio Benchmark Standards & SOP Cards
+ */
+
+.guide-catalog-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+@media (min-width: 860px) {
+  .guide-catalog-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1400px) {
+  .guide-catalog-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.sop-article-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color 0.2s ease, box-shadow 0.22s ease;
+}
+
+.sop-article-card:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--brand-primary);
+}
+
+.sop-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.sop-title-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.sop-icon-box {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-pill);
+  background-color: var(--brand-primary-light);
+  border: 1px solid var(--brand-primary-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--brand-primary);
+  flex-shrink: 0;
+}
+
+.sop-heading-group h4 {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 500;
+  color: var(--text-main);
+  line-height: 1.3;
+}
+
+.sop-summary-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.sni-badge {
+  font-size: 0.69rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  background-color: var(--bg-surface-secondary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.sop-range-meter-box {
+  background-color: var(--bg-surface-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sop-range-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sop-range-value {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--status-normal);
+  font-family: var(--font-display);
+}
+
+.sop-bullet-points {
+  padding-left: 18px;
+  font-size: 0.81rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin-bottom: 16px;
+  flex: 1;
+}
+
+.sop-bullet-points li {
+  margin-bottom: 6px;
+}
+
+.sop-action-highlight {
+  background-color: var(--status-normal-bg);
+  border: 1px solid var(--status-normal-border);
+  border-left: 3px solid var(--status-normal);
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+}
+
+.sop-action-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #065f46;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.sop-action-body {
+  font-size: 0.79rem;
+  color: var(--text-main);
+  line-height: 1.5;
+}

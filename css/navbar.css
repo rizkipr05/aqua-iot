@@ -1,0 +1,386 @@
+/**
+ * Aqua Guardian - Light Work Studio Sticky Header & Navigation
+ * Translucent light-blue backdrop, Funnel Display wordmark, rolling nav labels,
+ * and cobalt #1f55de rising-fill pill CTA.
+ */
+
+.app-header-system {
+  background-color: rgba(199, 228, 255, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-subtle);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-container-fluid {
+  width: 100%;
+  max-width: var(--layout-width);
+  margin-inline: auto;
+  height: 68px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+@media (min-width: 1024px) {
+  .header-container-fluid {
+    padding: 0 40px;
+  }
+}
+
+@media (min-width: 1600px) {
+  .header-container-fluid {
+    padding: 0 48px;
+  }
+}
+
+/* Left: Brand + Navigation Tabs */
+.header-left-group {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: 100%;
+}
+
+.brand-anchor {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.brand-icon-box {
+  width: 34px;
+  height: 34px;
+  background-color: var(--brand-primary);
+  color: var(--text-white);
+  border-radius: var(--radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.22s ease, transform 0.28s var(--ease-editorial);
+}
+
+.brand-anchor:hover .brand-icon-box {
+  background-color: var(--ts-black);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .brand-anchor:hover .brand-icon-box {
+    transform: rotate(-8deg) scale(1.04);
+  }
+}
+
+.brand-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.brand-title-text {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-main);
+  letter-spacing: -0.02em;
+}
+
+.brand-version-tag {
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--brand-primary-light);
+  color: var(--brand-primary);
+  border: 1px solid var(--brand-primary-border);
+  letter-spacing: 0.04em;
+}
+
+.header-nav-divider {
+  width: 1px;
+  height: 22px;
+  background-color: var(--border-rule);
+  display: none;
+}
+
+@media (min-width: 860px) {
+  .header-nav-divider {
+    display: block;
+  }
+}
+
+/* Navigation Links with Tsukuru Vertical Roll Effect */
+.header-nav-links {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+}
+
+@media (min-width: 860px) {
+  .header-nav-links {
+    display: flex;
+  }
+}
+
+.nav-tier-tab {
+  height: 100%;
+  padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.2s ease, border-color 0.2s ease;
+  white-space: nowrap;
+}
+
+.nav-roll-wrap {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  line-height: 1.25;
+}
+
+.nav-roll-text {
+  display: block;
+}
+
+.nav-roll-clone {
+  position: absolute;
+  inset: 0;
+  display: block;
+  color: var(--brand-primary);
+  transform: translate3d(0, 118%, 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-roll-text,
+  .nav-roll-clone {
+    transition: transform 0.55s var(--ease-editorial);
+  }
+
+  .nav-tier-tab:hover .nav-roll-text,
+  .nav-tier-tab:focus-visible .nav-roll-text {
+    transform: translate3d(0, -118%, 0);
+  }
+
+  .nav-tier-tab:hover .nav-roll-clone,
+  .nav-tier-tab:focus-visible .nav-roll-clone {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.nav-tier-tab:hover {
+  color: var(--text-main);
+}
+
+.nav-tier-tab.active {
+  color: var(--brand-primary);
+  border-bottom-color: var(--brand-primary);
+}
+
+.alarm-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  font-family: var(--font-sans);
+  font-size: 0.65rem;
+  font-weight: 700;
+  border-radius: var(--radius-pill);
+  background-color: var(--status-critical);
+  color: var(--text-white);
+  line-height: 1;
+}
+
+/* Right Utilities */
+.header-right-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.live-stream-badge {
+  display: none;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+@media (min-width: 640px) {
+  .live-stream-badge {
+    display: inline-flex;
+  }
+}
+
+.live-stream-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--status-normal);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .live-stream-pulse {
+    animation: pulseStudio 2s infinite;
+  }
+}
+
+@keyframes pulseStudio {
+  0% {
+    box-shadow: 0 0 0 0 rgba(14, 159, 110, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(14, 159, 110, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(14, 159, 110, 0);
+  }
+}
+
+.header-sync-pill {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  background-color: var(--bg-surface-secondary);
+  border: 1px solid var(--border-subtle);
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  display: none;
+}
+
+@media (min-width: 1220px) {
+  .header-sync-pill {
+    display: inline-block;
+  }
+}
+
+/* Tsukuru Cobalt Pill CTA with Rising Dark Fill */
+.btn-header-action {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 500;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  border: 1px solid var(--brand-primary);
+  background-color: var(--brand-primary);
+  color: var(--text-white);
+  transition: border-color 0.2s ease;
+}
+
+.btn-header-action::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--ts-black);
+  transform: translateY(102%);
+  transition: transform 0.36s var(--ease-editorial);
+}
+
+.btn-header-action:hover::before,
+.btn-header-action:focus-visible::before {
+  transform: translateY(0);
+}
+
+.btn-header-action:hover {
+  border-color: var(--ts-black);
+}
+
+/* Mobile Bottom Tab Bar */
+.wechat-tab-bar {
+  display: flex;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 58px;
+  background-color: rgba(199, 228, 255, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border-subtle);
+  z-index: 99;
+}
+
+@media (min-width: 860px) {
+  .wechat-tab-bar {
+    display: none !important;
+  }
+}
+
+.tab-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  cursor: pointer;
+  position: relative;
+  text-decoration: none;
+}
+
+.tab-item.active {
+  color: var(--brand-primary);
+}
+
+.tab-icon-box svg {
+  display: block;
+}
+
+.tab-text {
+  font-size: 0.66rem;
+  font-weight: 500;
+}
+
+.tab-badge {
+  position: absolute;
+  top: 5px;
+  right: calc(50% - 17px);
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background-color: var(--status-critical);
+  color: var(--text-white);
+  font-family: var(--font-sans);
+  font-size: 0.58rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

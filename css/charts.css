@@ -1,0 +1,209 @@
+/**
+ * Aqua Guardian - Light Work Studio Chart & Analytics Styling
+ */
+
+.chart-card-container {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 22px 24px;
+  margin-bottom: 28px;
+}
+
+.chart-toolbar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.chart-title-legend-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chart-main-title {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: -0.01em;
+}
+
+.chart-main-title svg {
+  color: var(--brand-primary);
+}
+
+/* Time Filter Segmented Pill Bar */
+.time-filter-segmented {
+  display: inline-flex;
+  background-color: var(--bg-surface-secondary);
+  border: 1px solid var(--border-subtle);
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  gap: 2px;
+}
+
+.time-segment-btn {
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.time-segment-btn:hover {
+  color: var(--text-main);
+}
+
+.time-segment-btn.active {
+  background-color: var(--ts-black);
+  color: var(--ts-white);
+}
+
+/* Parameter Selector Chips Bar */
+.param-selector-chips-bar {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 6px;
+  scrollbar-width: none;
+}
+
+.param-selector-chips-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.param-chip-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface-secondary);
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.param-chip-button svg {
+  width: 14px;
+  height: 14px;
+}
+
+.param-chip-button:hover {
+  border-color: var(--text-main);
+  color: var(--text-main);
+}
+
+.param-chip-button.active {
+  background-color: var(--brand-primary);
+  color: var(--text-white);
+  border-color: var(--brand-primary);
+}
+
+/* Chart Canvas Viewport */
+.chart-canvas-box {
+  position: relative;
+  width: 100%;
+  height: 280px;
+}
+
+/* Reference Threshold Legend Bar */
+.chart-reference-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.legend-line-sample {
+  width: 16px;
+  height: 2.5px;
+  border-radius: 2px;
+}
+
+.legend-line-sample.target-safe {
+  background-color: var(--brand-primary);
+}
+
+.legend-line-sample.threshold-warn {
+  background-color: var(--status-warning);
+}
+
+.legend-line-sample.threshold-crit {
+  background-color: var(--status-critical);
+}
+
+/* Statistics Summary Cards */
+.stats-tiles-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.stat-cell {
+  background-color: var(--bg-surface-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-cell-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.stat-cell-value {
+  font-size: 1.2rem;
+  font-weight: 500;
+  font-family: var(--font-display);
+  color: var(--text-main);
+  margin-top: 3px;
+}
+
+@media (min-width: 768px) {
+  .chart-toolbar-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .chart-canvas-box {
+    height: 320px;
+  }
+  .stats-tiles-row {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

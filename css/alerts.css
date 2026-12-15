@@ -1,0 +1,387 @@
+/**
+ * Aqua Guardian - Light Work Studio Incidents & Alarms Command Center
+ */
+
+.incidents-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+@media (min-width: 900px) {
+  .incidents-overview-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.incident-metric-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.incident-metric-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.incident-metric-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.incident-metric-val {
+  font-size: 1.4rem;
+  font-weight: 500;
+  font-family: var(--font-display);
+  color: var(--text-main);
+  line-height: 1.15;
+}
+
+.incident-metric-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Two-Column Split Layout */
+.incidents-workspace-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 22px;
+}
+
+@media (min-width: 1100px) {
+  .incidents-workspace-split {
+    grid-template-columns: 1fr 340px;
+  }
+}
+
+@media (min-width: 1500px) {
+  .incidents-workspace-split {
+    grid-template-columns: 1fr 380px;
+  }
+}
+
+/* Toolbar & Filter Bar */
+.incidents-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.alert-filter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.alert-filter-chip {
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.alert-filter-chip:hover {
+  border-color: var(--text-main);
+  color: var(--text-main);
+}
+
+.alert-filter-chip.active {
+  background-color: var(--ts-black);
+  color: var(--ts-white);
+  border-color: var(--ts-black);
+}
+
+.filter-count-pill {
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background-color: rgba(251, 251, 251, 0.2);
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.alert-filter-chip:not(.active) .filter-count-pill {
+  background-color: var(--bg-surface-secondary);
+  color: var(--text-muted);
+}
+
+/* Incident Cards Feed */
+.farm-alerts-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.incident-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: border-color 0.18s ease, box-shadow 0.2s ease;
+}
+
+.incident-card:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-strong);
+}
+
+.incident-card.warning {
+  border-left: 4px solid var(--status-warning);
+}
+
+.incident-card.critical {
+  border-left: 4px solid var(--status-critical);
+}
+
+.incident-card.info {
+  border-left: 4px solid var(--brand-primary);
+}
+
+.incident-card.resolved {
+  opacity: 0.72;
+  background-color: var(--bg-surface-secondary);
+}
+
+.incident-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.incident-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.incident-tag-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.incident-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tag-warning {
+  background-color: var(--status-warning-bg);
+  color: var(--status-warning);
+  border: 1px solid var(--status-warning-border);
+}
+
+.tag-critical {
+  background-color: var(--status-critical-bg);
+  color: var(--status-critical);
+  border: 1px solid var(--status-critical-border);
+}
+
+.tag-info {
+  background-color: var(--status-info-bg);
+  color: var(--status-info);
+  border: 1px solid var(--status-info-border);
+}
+
+.incident-pond-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background-color: var(--bg-surface-secondary);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+}
+
+.incident-name {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 500;
+  color: var(--text-main);
+  letter-spacing: -0.01em;
+}
+
+.incident-timestamp {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.incident-desc {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.incident-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding: 9px 14px;
+  background-color: var(--bg-surface-secondary);
+  border-radius: var(--radius-sm);
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+}
+
+.incident-meta-strip span strong {
+  color: var(--text-main);
+  font-family: var(--font-mono);
+}
+
+.incident-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.incident-action-log {
+  font-size: 0.78rem;
+  color: var(--status-normal);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Sidebar Advisory & Protocol Cards */
+.incident-sidebar-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.advisory-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 18px;
+}
+
+.advisory-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--text-main);
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-rule);
+}
+
+.advisory-card-header svg {
+  color: var(--brand-primary);
+}
+
+.advisory-step-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.advisory-step-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.advisory-step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: var(--brand-primary-light);
+  color: var(--brand-primary);
+  border: 1px solid var(--brand-primary-border);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.advisory-step-text {
+  font-size: 0.79rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.advisory-step-text strong {
+  color: var(--text-main);
+}
+
+/* Relay Hardware Strip */
+.relay-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 0;
+  font-size: 0.79rem;
+  border-bottom: 1px dashed var(--border-subtle);
+}
+
+.relay-status-row:last-child {
+  border-bottom: none;
+}
+
+.relay-name {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.relay-state-active {
+  color: var(--status-normal);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}

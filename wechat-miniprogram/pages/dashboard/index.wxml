@@ -1,0 +1,60 @@
+<!-- pages/dashboard/index.wxml -->
+<view class="container">
+  
+  <!-- Tank & WQI Banner -->
+  <view class="banner-card">
+    <view class="banner-header">
+      <view class="pond-title">{{currentPond.name}}</view>
+      <view class="pond-type">Species: {{currentPond.type}}</view>
+      <view class="pond-doc">{{currentPond.doc}}</view>
+    </view>
+    
+    <view class="wqi-box">
+      <view class="wqi-text-area">
+        <text class="wqi-label">Water Quality Index (WQI)</text>
+        <text class="wqi-status" style="color: {{wqi.color}};">{{wqi.label}}</text>
+      </view>
+      <view class="wqi-badge" style="border-color: {{wqi.color}};">
+        <text class="wqi-score">{{wqi.score}}</text>
+        <text class="wqi-denom">/ 100</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- KPI Row -->
+  <view class="kpi-row">
+    <view class="kpi-box">
+      <text class="kpi-label">Aerator System</text>
+      <text class="kpi-val" style="color: #059669;">4/4 Active</text>
+    </view>
+    <view class="kpi-box">
+      <text class="kpi-label">Biomass Est.</text>
+      <text class="kpi-val">{{currentPond.biomass}}</text>
+    </view>
+  </view>
+
+  <!-- Section Title -->
+  <view class="section-title">
+    <text>Sensor Instrumentation (Real-Time)</text>
+  </view>
+
+  <!-- Sensor Cards Grid -->
+  <view class="sensor-grid">
+    <block wx:for="{{sensorList}}" wx:key="id">
+      <view class="sensor-card {{item.status}}" bindtap="goToDetail" data-param="{{item.id}}">
+        <view class="card-head">
+          <view class="sensor-name">{{item.name}}</view>
+          <text class="badge {{item.badgeClass}}">{{item.statusLabel}}</text>
+        </view>
+        <view class="card-body">
+          <text class="sensor-val">{{item.value}}</text>
+          <text class="sensor-unit">{{item.unit}}</text>
+        </view>
+        <view class="card-target">
+          <text>Target: {{item.target}}</text>
+        </view>
+      </view>
+    </block>
+  </view>
+
+</view>

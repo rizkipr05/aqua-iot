@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Aqua Guardian | Light Water Telemetry Studio</title>
+
+  <!-- Google Fonts: Funnel Display & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Clean Self-Contained Editorial Stylesheets -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/landing.css">
+
+  <!-- Chart.js CDN with Integrated SVG Fallback -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- ========== BALANCED 3-COLUMN FLOATING HEADER ========== -->
+  <header class="ts-header" id="tsHeader">
+    <div class="ts-header__inner">
+      <a href="#top" class="ts-logo">
+        <span class="ts-logo__dot" aria-hidden="true"></span>
+        <span class="ts-logo__text">aqua guardian</span>
+      </a>
+
+      <nav class="ts-nav" aria-label="Primary Navigation">
+        <a class="ts-nav__item" href="#top">
+          <span class="ts-nav__en nav-roll-wrap"><span class="nav-roll-text">Top</span><span class="nav-roll-clone" aria-hidden="true">Top</span></span>
+        </a>
+        <a class="ts-nav__item" href="#tank-feed">
+          <span class="ts-nav__en nav-roll-wrap"><span class="nav-roll-text">Live Feed</span><span class="nav-roll-clone" aria-hidden="true">Live Feed</span></span>
+        </a>
+        <a class="ts-nav__item" href="#ponds">
+          <span class="ts-nav__en nav-roll-wrap"><span class="nav-roll-text">Aquariums</span><span class="nav-roll-clone" aria-hidden="true">Aquariums</span></span>
+        </a>
+        <a class="ts-nav__item" href="#sensors">
+          <span class="ts-nav__en nav-roll-wrap"><span class="nav-roll-text">Sensors</span><span class="nav-roll-clone" aria-hidden="true">Sensors</span></span>
+        </a>
+        <a class="ts-nav__item" href="#analytics">
+          <span class="ts-nav__en nav-roll-wrap"><span class="nav-roll-text">Curve</span><span class="nav-roll-clone" aria-hidden="true">Curve</span></span>
+        </a>
+        <a class="ts-nav__item" href="#operations" data-jump-ops="incidents">
+          <span class="ts-nav__en nav-roll-wrap"><span class="nav-roll-text">System</span><span class="nav-roll-clone" aria-hidden="true">System</span></span>
+          <span class="ts-nav__badge" id="desktopNavAlertBadge">1</span>
+        </a>
+      </nav>
+
+      <div class="ts-header__right">
+        <button type="button" class="ts-pill-cta" id="openSamplingModalBtn">
+          <span>Log Sampling</span>
+          <span aria-hidden="true">→</span>
+        </button>
+        <button type="button" class="ts-mobile-menu-btn" id="mobileMenuToggleBtn" aria-expanded="false" aria-controls="mobileNavDrawer">
+          Menu
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="ts-mobile-drawer" id="mobileNavDrawer">
+    <a href="#top">Top <span>Beranda</span></a>
+    <a href="#tank-feed">Live Feed <span>Display Fish Tank Footage</span></a>
+    <a href="#ponds">Aquariums <span>Unit Akuarium</span></a>
+    <a href="#sensors">Sensors <span>4 Sensor ESP32</span></a>
+    <a href="#analytics">Curve <span>Historis SQLite</span></a>
+    <a href="#operations" data-jump-ops="incidents">System <span>Feeder, OV2640 &amp; Hardware</span></a>
+  </div>
+
+  <main>
+
+    <!-- ========== 100SVH HERO + LIVE RADIAL TELEMETRY DIAGRAM ========== -->
+    <section class="ts-hero" id="top">
+      <div class="ts-container">
+        <div class="ts-hero__grid">
+          <div>
+            <p class="ts-hero__eyebrow">Aqua Guardian — ESP32 &amp; ESP32-S3 Aquarium IoT Studio</p>
+            <h1 class="ts-hero__title">
+              <span class="ts-hero__title-line"><span>Light Water</span></span>
+              <span class="ts-hero__title-line"><span class="aqua-gradient-text">Telemetry Studio</span></span>
+            </h1>
+            <div class="aqua-kinetic-banner" aria-live="polite">
+              <span class="aqua-kinetic-dot" aria-hidden="true"></span>
+              <span class="aqua-kinetic-text" id="heroKineticText">DS18B20 Thermal Watch · Optimal 25.0–28.0 °C</span>
+            </div>
+            <p class="ts-hero__body">
+              Monitoring akuarium berbasis ESP32 &amp; ESP32-S3 dengan sensor DS18B20, Turbidity, BH1750, Float Switch, Servo Fish Feeder, TJC HMI, kamera OV2640, MQTT, dan HTTP Upload.
+            </p>
+            <div class="ts-hero__actions">
+              <a href="#tank-feed" class="ts-hero__cta-primary">
+                <span>View Live Tank Feed</span>
+                <span aria-hidden="true">→</span>
+              </a>
+              <button type="button" class="ts-hero__cta-secondary" onclick="App.openSamplingModal()">
+                Log Calibration Check
+              </button>
+            </div>
+          </div>
+
+          <!-- Art-Directed Live Aquarium Porthole Telemetry Diagram -->
+          <div class="ts-hero__diagram-wrap">
+            <div class="ts-hero__diagram" id="heroDiagramStage">
+              <div class="aqua-porthole-bg" aria-hidden="true">
+                <div class="aqua-porthole-wave"></div>
+                <div class="aqua-porthole-wave aqua-porthole-wave--2"></div>
+              </div>
+
+              <svg class="ts-hero__diagram-svg" viewBox="0 0 460 460" fill="none" aria-hidden="true">
+                <circle cx="230" cy="230" r="196" stroke="#7eb9f7" stroke-width="1.2"/>
+                <circle class="ts-hero__diagram-ring-spin" cx="230" cy="230" r="168" stroke="#004cd6" stroke-opacity="0.35" stroke-width="1.4" stroke-dasharray="6 6"/>
+                <circle class="aqua-sonar-pulse" cx="230" cy="230" r="160" stroke="#004cd6" stroke-opacity="0.35" stroke-width="1.5"/>
+                <circle class="aqua-sonar-pulse aqua-sonar-pulse--delay" cx="230" cy="230" r="160" stroke="#0284c7" stroke-opacity="0.3" stroke-width="1.2"/>
+                <circle cx="230" cy="230" r="126" stroke="#6aaef2" stroke-width="1"/>
+                <line x1="230" y1="24" x2="230" y2="436" stroke="#9ecaf5" stroke-opacity="0.65" stroke-width="1"/>
+                <line x1="24" y1="230" x2="436" y2="230" stroke="#9ecaf5" stroke-opacity="0.65" stroke-width="1"/>
+
+                <!-- Colorful Aquarium Fish & Bubbles Inside Porthole -->
+                <g class="tank-svg-fish" fill="#fb923c" fill-opacity="0.88">
+                  <path d="M108 142 C126 128 148 131 160 142 C148 153 126 156 108 142 Z"/>
+                  <polygon points="109,142 96,133 96,151" fill="#ea580c"/>
+                  <circle cx="147" cy="140" r="2.2" fill="#ffffff"/>
+                </g>
+                <g class="tank-svg-fish--reverse" fill="#0284c7" fill-opacity="0.82">
+                  <path d="M342 308 C326 296 306 299 295 308 C306 317 326 320 342 308 Z"/>
+                  <polygon points="341,308 352,300 352,316" fill="#0369a1"/>
+                  <circle cx="306" cy="306" r="2" fill="#ffffff"/>
+                </g>
+                <g fill="#ffffff" fill-opacity="0.72" stroke="#004cd6" stroke-opacity="0.35" stroke-width="1">
+                  <circle class="tank-svg-bubble" cx="132" cy="296" r="5.5"/>
+                  <circle class="tank-svg-bubble--2" cx="144" cy="272" r="4"/>
+                  <circle class="tank-svg-bubble" cx="328" cy="166" r="5"/>
+                  <circle class="tank-svg-bubble--2" cx="316" cy="188" r="3.5"/>
+                </g>
+              </svg>
+
+              <div class="ts-hero__center-wqi">
+                <span class="ts-hero__center-pond" id="heroReelPond">Main Display Aquarium</span>
+                <div class="ts-hero__center-score-row">
+                  <span class="ts-hero__center-score" id="heroReelWqi">100</span>
+                  <span class="ts-hero__center-denom">/100</span>
+                </div>
+                <span class="ts-hero__center-status" id="heroReelStatus">Optimal Quality</span>
+              </div>
+
+              <div class="ts-hero__nodes" id="heroDiagramNodes"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Full-Rail Bottom Hairline Bar -->
+        <div class="ts-hero__bottom">
+          <a href="#sensors" class="ts-hero__news">
+            <span class="ts-hero__news-dot" aria-hidden="true"></span>
+            <span id="gatewayStatusText">ESP32 Wi-Fi / MQTT Online</span>
+            <span class="ts-hero__sync" id="lastSyncText">Synced --:--:--</span>
+          </a>
+
+          <div class="ts-hero__quick-ponds" id="pondHeroQuickLinks"></div>
+        </div>
+      </div>
+
+      <!-- Subtle Underwater Aquascape Silhouettes at Hero Base -->
+      <div class="ts-hero__aquascape" aria-hidden="true">
+        <svg viewBox="0 0 1440 120" preserveAspectRatio="none" fill="none">
+          <path class="aqua-wave-path-1" d="M0 78 Q180 54 360 76 T720 74 T1080 78 T1440 72 L1440 120 L0 120 Z" fill="#89c4f8" fill-opacity="0.28"/>
+          <path class="aqua-wave-path-2" d="M0 92 Q220 70 440 92 T880 90 T1320 94 T1440 88 L1440 120 L0 120 Z" fill="#5daef5" fill-opacity="0.22"/>
+          <g fill="#046c4e" fill-opacity="0.22">
+            <path class="aqua-plant-sway" d="M84 120 C78 86 92 60 80 34 C96 58 96 86 92 120 Z"/>
+            <path class="aqua-plant-sway--slow" d="M102 120 C110 90 100 66 112 44 C118 68 114 92 110 120 Z"/>
+            <path class="aqua-plant-sway" d="M1336 120 C1328 84 1344 58 1332 32 C1348 56 1350 86 1344 120 Z"/>
+            <path class="aqua-plant-sway--slow" d="M1356 120 C1364 92 1354 68 1366 48 C1372 72 1368 94 1364 120 Z"/>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Animated Wave Transition into Telemetry Marquee -->
+    <div class="aqua-wave-divider aqua-wave-divider--to-dark" aria-hidden="true">
+      <svg viewBox="0 0 1440 54" preserveAspectRatio="none">
+        <path class="aqua-wave-path-1" d="M0 24 C240 2 480 46 720 24 C960 2 1200 46 1440 24 L1440 54 L0 54 Z" fill="#68baff" fill-opacity="0.34"/>
+        <path class="aqua-wave-path-2" d="M0 30 C240 48 480 10 720 30 C960 48 1200 10 1440 30 L1440 54 L0 54 Z" fill="#0284c7"/>
+      </svg>
+    </div>
+
+    <!-- Live Horizontal Aquarium Telemetry Marquee -->
+    <div class="aqua-marquee-strip" aria-hidden="true">
+      <div class="aqua-marquee-track">
+        <span class="aqua-marquee-item"><strong>DS18B20</strong> Thermal Probe · 25.0–28.0 °C</span>
+        <span class="aqua-marquee-sep">✦</span>
+        <span class="aqua-marquee-item"><strong>TURBIDITY</strong> Optical Clarity · &lt; 5.0 NTU</span>
+        <span class="aqua-marquee-sep">✦</span>
+        <span class="aqua-marquee-item"><strong>BH1750</strong> Reef Photoperiod · 300–1200 lux</span>
+        <span class="aqua-marquee-sep">✦</span>
+        <span class="aqua-marquee-item"><strong>FLOAT SWITCH</strong> Water Level Guard · Active</span>
+        <span class="aqua-marquee-sep">✦</span>
+        <span class="aqua-marquee-item"><strong>ESP32-S3 OV2640</strong> Live Fish Tank Feed &amp; Servo Feeder</span>
+        <span class="aqua-marquee-sep">✦</span>
+        <span class="aqua-marquee-item"><strong>DS18B20</strong> Thermal Probe · 25.0–28.0 °C</span>
+        <span class="aqua-marquee-sep">✦</span>
+        <span class="aqua-marquee-item"><strong>TURBIDITY</strong> Optical Clarity · &lt; 5.0 NTU</span>
+        <span class="aqua-marquee-sep">✦</span>
+        <span class="aqua-marquee-item"><strong>BH1750</strong> Reef Photoperiod · 300–1200 lux</span>
+        <span class="aqua-marquee-sep">✦</span>
+        <span class="aqua-marquee-item"><strong>FLOAT SWITCH</strong> Water Level Guard · Active</span>
+        <span class="aqua-marquee-sep">✦</span>
+        <span class="aqua-marquee-item"><strong>ESP32-S3 OV2640</strong> Live Fish Tank Feed &amp; Servo Feeder</span>
+        <span class="aqua-marquee-sep">✦</span>
+      </div>
+    </div>
+
+    <!-- ========== SECTION 01: DEDICATED LIVE FISH TANK FOOTAGE (#tank-feed) ========== -->
+    <section class="ts-section aqua-section--light aqua-rail-section" id="tank-feed">
+      <div class="ts-container">
+        <div class="aqua-rail-shell">
+          <div class="aqua-depth-rail" aria-hidden="true">
+            <span class="aqua-depth-node">01</span>
+            <div class="aqua-depth-line"><span class="aqua-depth-beam"></span></div>
+          </div>
+
+          <div class="aqua-chapter-kicker">Depth Zone 01 · ESP32-S3 OV2640 &amp; Live Tank Display</div>
+          <div class="ts-section-head">
+            <div>
+              <h2 class="ts-section-head__title">Live Fish Tank Feed</h2>
+              <span class="ts-section-head__meta">Display fish tank footage — live telemetry tank feed, OV2640 HTTP snapshot, or ESP32-S3 stream/video</span>
+            </div>
+            <div class="feed-mode-tabs" role="tablist" aria-label="Tank feed display mode">
+              <button type="button" class="feed-mode-tab is-active" data-feed-mode="live" role="tab" aria-selected="true">Live Tank Feed</button>
+              <button type="button" class="feed-mode-tab" data-feed-mode="snapshot" role="tab" aria-selected="false">OV2640 Snapshot</button>
+              <button type="button" class="feed-mode-tab" data-feed-mode="stream" role="tab" aria-selected="false">Stream / Video</button>
+            </div>
+          </div>
+
+          <div class="aqua-specimen-frame">
+            <span class="aqua-frame-corner aqua-frame-corner--tl" aria-hidden="true"></span>
+            <span class="aqua-frame-corner aqua-frame-corner--tr" aria-hidden="true"></span>
+            <span class="aqua-frame-corner aqua-frame-corner--bl" aria-hidden="true"></span>
+            <span class="aqua-frame-corner aqua-frame-corner--br" aria-hidden="true"></span>
+
+            <div class="feed-cinema-grid">
+              <div>
+                <div class="feed-stage" id="tankFeedStage">
+                  <canvas id="tankFeedCanvas" class="feed-stage__media" width="960" height="540" aria-label="Live telemetry-driven fish tank footage"></canvas>
+                  <img id="tankFeedSnapshotImg" class="feed-stage__media is-hidden" src="" alt="OV2640 aquarium camera snapshot">
+                  <img id="tankFeedStreamImg" class="feed-stage__media is-hidden" src="" alt="ESP32-S3 live MJPEG camera stream">
+                  <video id="tankFeedVideo" class="feed-stage__media is-hidden" controls playsinline></video>
+
+                  <div class="feed-stream-empty is-hidden" id="tankFeedStreamEmpty">
+                    <strong>Connect ESP32-S3 Camera Stream or Local Tank Video</strong>
+                    <p>Enter an ESP32-S3 MJPEG/HTTP camera stream URL below (e.g. <code>http://192.168.x.x:81/stream</code>) or upload an MP4/WebM fish tank recording.</p>
+                  </div>
+
+                  <div class="feed-hud" id="tankFeedHudOverlay">
+                    <div class="feed-hud__top">
+                      <span class="feed-rec-pill">
+                        <span class="feed-rec-dot" aria-hidden="true"></span>
+                        <span id="tankFeedSourceBadge">LIVE TELEMETRY TANK FEED</span>
+                      </span>
+                      <span class="feed-hud__meta">
+                        <span id="tankHudPondName">Main Display Aquarium</span> · <span id="tankHudTime">--:--:--</span>
+                      </span>
+                    </div>
+
+                    <div class="feed-hud__bottom">
+                      <div class="feed-hud__chips">
+                        <span class="feed-hud__chip" id="tankHudTemp">26.4 °C</span>
+                        <span class="feed-hud__chip" id="tankHudTurb">6.8 NTU</span>
+                        <span class="feed-hud__chip" id="tankHudLight">420 lux</span>
+                        <span class="feed-hud__chip" id="tankHudLevel">Level OK</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="feed-toolbar">
+                  <div class="feed-toolbar__group">
+                    <button type="button" class="feed-btn" id="tankFeedMotionBtn">Pause Feed</button>
+                    <button type="button" class="feed-btn" id="tankFeedHudBtn">Hide HUD</button>
+                  </div>
+                  <div class="feed-toolbar__group">
+                    <button type="button" class="feed-btn feed-btn--accent" id="tankFeedCaptureBtn">Capture OV2640 Frame</button>
+                    <button type="button" class="feed-btn" id="tankFeedDropBtn">Feed Fish (Servo)</button>
+                    <button type="button" class="feed-btn" id="tankFeedFullscreenBtn">Fullscreen</button>
+                  </div>
+                </div>
+
+                <div class="feed-stream-toolbar is-hidden" id="tankStreamToolbar">
+                  <form class="feed-stream-form" id="tankStreamForm">
+                    <label for="tankStreamUrlInput" class="ts-sr-only">Camera Stream URL</label>
+                    <input type="url" id="tankStreamUrlInput" class="feed-stream-input" placeholder="http://192.168.1.50:81/stream">
+                    <button type="submit" class="feed-btn feed-btn--accent">Connect Stream</button>
+                  </form>
+                  <label class="feed-file-label">
+                    <span>Upload Video File</span>
+                    <input type="file" id="tankVideoFileInput" accept="video/mp4,video/webm,video/quicktime">
+                  </label>
+                  <button type="button" class="feed-btn" id="tankClearStreamBtn">Reset</button>
+                </div>
+              </div>
+
+              <aside class="feed-sidecar" aria-label="Active fish tank telemetry summary">
+                <div class="feed-sidecar__head">
+                  <h3 class="feed-sidecar__title" id="feedSidePondTitle">Main Display Aquarium</h3>
+                  <span class="feed-sidecar__meta" id="feedSidePondMeta">180 Liters · 28 Fish · Living Room</span>
+                  <span class="feed-sidecar__wqi" id="feedSideWqi">100/100 · Optimal Quality</span>
+                </div>
+
+                <div class="feed-mini-grid">
+                  <div class="feed-mini-tile">
+                    <span class="feed-mini-tile__label">DS18B20 Temp</span>
+                    <span class="feed-mini-tile__val" id="feedSideTemp">26.4 °C</span>
+                  </div>
+                  <div class="feed-mini-tile">
+                    <span class="feed-mini-tile__label">Turbidity</span>
+                    <span class="feed-mini-tile__val" id="feedSideTurb">6.8 NTU</span>
+                  </div>
+                  <div class="feed-mini-tile">
+                    <span class="feed-mini-tile__label">BH1750 Light</span>
+                    <span class="feed-mini-tile__val" id="feedSideLight">420 lux</span>
+                  </div>
+                  <div class="feed-mini-tile">
+                    <span class="feed-mini-tile__label">Float Switch</span>
+                    <span class="feed-mini-tile__val" id="feedSideLevel">1 (Normal)</span>
+                  </div>
+                </div>
+
+                <div class="feed-sidecar__actions">
+                  <button type="button" class="feed-btn feed-btn--accent" onclick="App.captureCameraSnapshot()">
+                    Save Snapshot to SQLite (OV2640)
+                  </button>
+                  <button type="button" class="feed-btn" onclick="App.triggerFeederNow()">
+                    Trigger Servo Feeder &amp; Watch Fish Eat
+                  </button>
+                </div>
+
+                <p class="feed-sidecar__caption" id="tankFeedSnapshotCaption">
+                  ESP32-S3 · OV2640 · SVGA (800×600) ready for HTTP upload
+                </p>
+              </aside>
+            </div>
+
+            <div class="feed-strip" id="tankCameraStrip" aria-label="Switch aquarium camera feed"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Animated Wave Transition into Crystal Lagoon Showcase -->
+    <div class="aqua-wave-divider aqua-wave-divider--to-dark" style="background: #cbe7ff;" aria-hidden="true">
+      <svg viewBox="0 0 1440 54" preserveAspectRatio="none">
+        <path class="aqua-wave-path-1" d="M0 24 C240 2 480 46 720 24 C960 2 1200 46 1440 24 L1440 54 L0 54 Z" fill="#68baff" fill-opacity="0.34"/>
+        <path class="aqua-wave-path-2" d="M0 30 C240 48 480 10 720 30 C960 48 1200 10 1440 30 L1440 54 L0 54 Z" fill="#a6d6ff"/>
+      </svg>
+    </div>
+
+    <!-- ========== SECTION 02: DEEP OCEAN AQUARIUM SHOWCASE (#ponds) ========== -->
+    <section class="ts-section ts-ponds aqua-section--dark aqua-rail-section" id="ponds">
+      <div class="aqua-sparkles" aria-hidden="true"></div>
+      <div class="ts-container">
+        <div class="aqua-rail-shell">
+          <div class="aqua-depth-rail" aria-hidden="true">
+            <span class="aqua-depth-node">02</span>
+            <div class="aqua-depth-line"><span class="aqua-depth-beam"></span></div>
+          </div>
+
+          <div class="aqua-chapter-kicker">Depth Zone 02 · Live Tank Habitats</div>
+          <div class="ts-section-head">
+            <h2 class="ts-section-head__title">Active Aquariums</h2>
+            <span class="ts-section-head__meta">Select an aquarium enclosure to focus live ESP32 telemetry</span>
+          </div>
+
+          <div class="aqua-specimen-frame">
+            <span class="aqua-frame-corner aqua-frame-corner--tl" aria-hidden="true"></span>
+            <span class="aqua-frame-corner aqua-frame-corner--tr" aria-hidden="true"></span>
+            <span class="aqua-frame-corner aqua-frame-corner--bl" aria-hidden="true"></span>
+            <span class="aqua-frame-corner aqua-frame-corner--br" aria-hidden="true"></span>
+
+            <div class="ts-ponds-grid" id="pondShowcaseGrid"></div>
+          </div>
+
+          <select id="farmSelectInput" class="ts-sr-only" aria-label="Active Aquarium Enclosure">
+            <option value="pond-1">Main Display Aquarium</option>
+            <option value="pond-2">Planted Aquascape Tank</option>
+            <option value="pond-3">Quarantine &amp; Fry Tank</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Animated Wave Transition into Sky Ice Live Sensors -->
+    <div class="aqua-wave-divider aqua-wave-divider--to-light" aria-hidden="true">
+      <svg viewBox="0 0 1440 54" preserveAspectRatio="none">
+        <path class="aqua-wave-path-1" d="M0 24 C240 2 480 46 720 24 C960 2 1200 46 1440 24 L1440 54 L0 54 Z" fill="#7ec5ff" fill-opacity="0.45"/>
+        <path class="aqua-wave-path-2" d="M0 30 C240 48 480 10 720 30 C960 48 1200 10 1440 30 L1440 54 L0 54 Z" fill="#dff1ff"/>
+      </svg>
+    </div>
+
+    <!-- ========== SECTION 03: SWISS-ALIGNED HORIZONTAL LIVE SENSORS (#sensors) ========== -->
+    <section class="ts-section ts-sensors aqua-section--light aqua-rail-section" id="sensors">
+      <div class="ts-container">
+        <div class="aqua-rail-shell">
+          <div class="aqua-depth-rail" aria-hidden="true">
+            <span class="aqua-depth-node">03</span>
+            <div class="aqua-depth-line"><span class="aqua-depth-beam"></span></div>
+          </div>
+
+          <div class="aqua-chapter-kicker">Depth Zone 03 · Real-Time Probes</div>
+          <div class="ts-section-head">
+            <h2 class="ts-section-head__title">Live Sensors</h2>
+            <span class="ts-section-head__meta">DS18B20 · Turbidity · BH1750 · Float Switch (ESP32 Wi-Fi/MQTT)</span>
+          </div>
+
+          <div class="ts-active-pond-bar">
+            <div>
+              <div class="ts-active-pond-title" id="activePondLabel">Main Display Aquarium</div>
+            </div>
+            <div class="ts-active-pond-details">
+              <span id="bannerPondLocation">Living Room — Enclosure #1</span>
+              <span id="bannerPondType">Species: <strong>Community Freshwater</strong></span>
+              <span id="bannerPondDevice">ESP32 (MQTT) + ESP32-S3 (OV2640 HTTP)</span>
+              <span>WQI <strong id="wqiNumValue">100</strong>/100 · <strong id="wqiGradeTitle">Optimal Quality</strong></span>
+            </div>
+          </div>
+
+          <div class="ts-sensors-thead" aria-hidden="true">
+            <span>No.</span>
+            <span>Parameter</span>
+            <span>Live Reading</span>
+            <span>Target Range &amp; Status</span>
+            <span>Curve</span>
+          </div>
+
+          <div class="ts-sensors-list" id="sensorInstrumentsGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Animated Wave Transition into Crystal Lagoon Telemetry Curve -->
+    <div class="aqua-wave-divider aqua-wave-divider--to-dark" style="background: #cbe7ff;" aria-hidden="true">
+      <svg viewBox="0 0 1440 54" preserveAspectRatio="none">
+        <path class="aqua-wave-path-1" d="M0 24 C240 2 480 46 720 24 C960 2 1200 46 1440 24 L1440 54 L0 54 Z" fill="#68baff" fill-opacity="0.34"/>
+        <path class="aqua-wave-path-2" d="M0 30 C240 48 480 10 720 30 C960 48 1200 10 1440 30 L1440 54 L0 54 Z" fill="#a6d6ff"/>
+      </svg>
+    </div>
+
+    <!-- ========== SECTION 04: DEEP OCEAN TELEMETRY CURVE (#analytics) ========== -->
+    <section class="ts-section ts-analytics aqua-section--dark aqua-rail-section" id="analytics">
+      <div class="aqua-sparkles" aria-hidden="true"></div>
+      <div class="ts-container">
+        <div class="aqua-rail-shell">
+          <div class="aqua-depth-rail" aria-hidden="true">
+            <span class="aqua-depth-node">04</span>
+            <div class="aqua-depth-line"><span class="aqua-depth-beam"></span></div>
+          </div>
+
+          <div class="aqua-chapter-kicker">Depth Zone 04 · SQLite Historical Series</div>
+          <div class="ts-section-head">
+            <h2 class="ts-section-head__title">Telemetry Curve</h2>
+            <span class="ts-section-head__meta">SQLite historical time-series</span>
+          </div>
+
+          <div class="aqua-specimen-frame">
+            <span class="aqua-frame-corner aqua-frame-corner--tl" aria-hidden="true"></span>
+            <span class="aqua-frame-corner aqua-frame-corner--tr" aria-hidden="true"></span>
+            <span class="aqua-frame-corner aqua-frame-corner--bl" aria-hidden="true"></span>
+            <span class="aqua-frame-corner aqua-frame-corner--br" aria-hidden="true"></span>
+
+            <div class="ts-analytics-controls">
+              <div class="ts-text-tabs">
+                <button type="button" class="ts-text-tab chart-param-chip active" data-param="temperature">Water Temp (DS18B20)</button>
+                <button type="button" class="ts-text-tab chart-param-chip" data-param="turbidity">Turbidity (NTU)</button>
+                <button type="button" class="ts-text-tab chart-param-chip" data-param="light">Ambient Light (BH1750)</button>
+                <button type="button" class="ts-text-tab chart-param-chip" data-param="waterLevel">Water Level (Float)</button>
+              </div>
+
+              <div class="ts-analytics-right">
+                <div class="ts-text-tabs">
+                  <button type="button" class="ts-text-tab dashboard-time-btn" data-range="1h">1H</button>
+                  <button type="button" class="ts-text-tab dashboard-time-btn active" data-range="24h">24H</button>
+                  <button type="button" class="ts-text-tab dashboard-time-btn" data-range="7d">7D</button>
+                  <button type="button" class="ts-text-tab dashboard-time-btn" data-range="30d">30D</button>
+                </div>
+                <button type="button" class="ts-link-btn" id="manualSyncBtn">Sync ↻</button>
+                <button type="button" class="ts-link-btn" id="exportCsvBtn">Export CSV ↓</button>
+              </div>
+            </div>
+
+            <h3 class="chart-main-title" id="dashboardChartHeading">
+              <span>Historical Telemetry: Water Temp vs Target Standards</span>
+            </h3>
+
+            <div class="chart-canvas-box">
+              <canvas id="dashboardMainChart"></canvas>
+            </div>
+
+            <div class="ts-stats-editorial">
+              <div class="ts-stat-col">
+                <span class="ts-stat-col__label">Lowest (Min)</span>
+                <span class="ts-stat-col__val" id="statMin">--</span>
+              </div>
+              <div class="ts-stat-col">
+                <span class="ts-stat-col__label">Highest (Max)</span>
+                <span class="ts-stat-col__val" id="statMax">--</span>
+              </div>
+              <div class="ts-stat-col">
+                <span class="ts-stat-col__label">Average (Mean)</span>
+                <span class="ts-stat-col__val" id="statAvg">--</span>
+              </div>
+              <div class="ts-stat-col">
+                <span class="ts-stat-col__label">Current</span>
+                <span class="ts-stat-col__val" id="statCur" style="color: var(--ts-blue);">--</span>
+              </div>
+            </div>
+
+            <details class="ts-log-details">
+              <summary>View SQLite Transmission Log →</summary>
+              <div class="ts-log-table-scroll">
+                <table class="clean-table">
+                  <thead>
+                    <tr>
+                      <th>Telemetry Timestamp</th>
+                      <th>Measured Value</th>
+                      <th>Benchmark Status</th>
+                      <th>Target Deviation</th>
+                    </tr>
+                  </thead>
+                  <tbody id="detailTableBody"></tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Animated Wave Transition into Sky Ice System Operations -->
+    <div class="aqua-wave-divider aqua-wave-divider--to-light" aria-hidden="true">
+      <svg viewBox="0 0 1440 54" preserveAspectRatio="none">
+        <path class="aqua-wave-path-1" d="M0 24 C240 2 480 46 720 24 C960 2 1200 46 1440 24 L1440 54 L0 54 Z" fill="#7ec5ff" fill-opacity="0.45"/>
+        <path class="aqua-wave-path-2" d="M0 30 C240 48 480 10 720 30 C960 48 1200 10 1440 30 L1440 54 L0 54 Z" fill="#dff1ff"/>
+      </svg>
+    </div>
+
+    <!-- ========== SECTION 05: EDITORIAL OPERATIONS INDEX (#operations) ========== -->
+    <section class="ts-section ts-ops aqua-section--light aqua-rail-section" id="operations">
+      <div class="ts-container">
+        <div class="aqua-rail-shell">
+          <div class="aqua-depth-rail" aria-hidden="true">
+            <span class="aqua-depth-node">05</span>
+            <div class="aqua-depth-line"><span class="aqua-depth-beam"></span></div>
+          </div>
+
+          <div class="aqua-chapter-kicker">Depth Zone 05 · Incidents, Standards &amp; Hardware</div>
+          <div class="ts-section-head">
+            <h2 class="ts-section-head__title">System &amp; Operations</h2>
+            <div class="ts-ops-tabs" role="tablist" aria-label="Operations sections">
+              <button type="button" class="ts-ops-tab is-active" data-ops-tab="incidents" role="tab" aria-selected="true">01 Incidents</button>
+              <button type="button" class="ts-ops-tab" data-ops-tab="standards" role="tab" aria-selected="false">02 Aquarium Standards</button>
+              <button type="button" class="ts-ops-tab" data-ops-tab="settings" role="tab" aria-selected="false">03 Hardware &amp; Controls</button>
+            </div>
+          </div>
+
+          <!-- Panel 1: Incidents -->
+          <div class="ts-ops-panel" id="ops-panel-incidents">
+            <div class="ts-incidents-bar">
+              <div class="alert-filter-controls">
+                <button type="button" class="alert-filter-chip active" data-filter="all" onclick="App.filterAlerts('all')">
+                  <span>All</span>
+                  <span class="filter-count-pill" id="filterCountAll">3</span>
+                </button>
+                <button type="button" class="alert-filter-chip" data-filter="unresolved" onclick="App.filterAlerts('unresolved')">
+                  <span>Unresolved</span>
+                  <span class="filter-count-pill" id="filterCountUnresolved">1</span>
+                </button>
+                <button type="button" class="alert-filter-chip" data-filter="warning" onclick="App.filterAlerts('warning')">
+                  <span>Warnings</span>
+                  <span class="filter-count-pill" id="filterCountWarning">2</span>
+                </button>
+              </div>
+
+              <div class="ts-inline-metrics">
+                <span><strong id="metricActiveWarnings">0</strong> Warnings</span>
+                <span><strong id="metricUnresolved">0</strong> Unresolved</span>
+                <span><strong id="metricTotalRecords">0</strong> Total</span>
+                <span><strong id="metricResolvedToday">0</strong> Resolved</span>
+              </div>
+            </div>
+
+            <div class="farm-alerts-stack" id="farmAlertsStack"></div>
+          </div>
+
+          <!-- Panel 2: Aquarium Standards -->
+          <div class="ts-ops-panel hidden" id="ops-panel-standards">
+            <div class="guide-catalog-grid" id="guideCardsStack"></div>
+          </div>
+
+          <!-- Panel 3: Hardware, Feeder, Camera & Settings -->
+          <div class="ts-ops-panel hidden" id="ops-panel-settings">
+            <div class="settings-grid-layout">
+              <div class="settings-card">
+                <div class="settings-card-header">
+                  <h3 class="settings-card-title">ESP32 Telemetry, MQTT &amp; TJC HMI</h3>
+                  <span class="settings-card-subtitle">ESP32 Wi-Fi · MQTT · TJC Serial</span>
+                </div>
+                <div>
+                  <div class="control-toggle-row">
+                    <div class="control-text-col">
+                      <span class="control-name">Real-Time Data Simulation</span>
+                      <span class="control-help">Generates DS18B20, Turbidity, BH1750 &amp; Float Switch logs to SQLite</span>
+                    </div>
+                    <label class="switch-slider-wrap">
+                      <input type="checkbox" id="simulationToggle" checked>
+                      <span class="switch-slider"></span>
+                    </label>
+                  </div>
+                  <div class="control-toggle-row">
+                    <div class="control-text-col">
+                      <span class="control-name">MQTT Communication Interface</span>
+                      <span class="control-help">Publishes ESP32 Wi-Fi sensor packets &amp; receives feeder commands</span>
+                    </div>
+                    <label class="switch-slider-wrap">
+                      <input type="checkbox" id="mqttTelemetryToggle" checked>
+                      <span class="switch-slider"></span>
+                    </label>
+                  </div>
+                  <div class="control-toggle-row">
+                    <div class="control-text-col">
+                      <span class="control-name">TJC Serial Touch Screen (Tao Jing Chi)</span>
+                      <span class="control-help">Synchronizes local UART HMI display with live tank readings</span>
+                    </div>
+                    <label class="switch-slider-wrap">
+                      <input type="checkbox" id="tjcHmiSyncToggle" checked>
+                      <span class="switch-slider"></span>
+                    </label>
+                  </div>
+                  <div class="control-toggle-row">
+                    <div class="control-text-col">
+                      <span class="control-name">Float Switch Low-Level Alarm</span>
+                      <span class="control-help">Triggers critical alert whenever water level drops to state 0</span>
+                    </div>
+                    <label class="switch-slider-wrap">
+                      <input type="checkbox" id="lowLevelAlertToggle" checked>
+                      <span class="switch-slider"></span>
+                    </label>
+                  </div>
+                  <div style="padding-top: 14px;">
+                    <span class="control-name">Telemetry Polling Cadence</span>
+                    <div class="cadence-btn-group">
+                      <button type="button" class="cadence-btn" onclick="App.setCadence(1500)">1.5s Fast</button>
+                      <button type="button" class="cadence-btn active" onclick="App.setCadence(3500)">3.5s Default</button>
+                      <button type="button" class="cadence-btn" onclick="App.setCadence(8000)">8.0s Eco</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="settings-card">
+                <div class="settings-card-header">
+                  <h3 class="settings-card-title">Servo Motor – Automatic Fish Feeder</h3>
+                  <span class="settings-card-subtitle">ESP32 PWM Actuator</span>
+                </div>
+                <div>
+                  <div class="control-toggle-row">
+                    <div class="control-text-col">
+                      <span class="control-name">Scheduled Automatic Feeding</span>
+                      <span class="control-help">Enables daily servo dispenser cycle for active aquarium</span>
+                    </div>
+                    <label class="switch-slider-wrap">
+                      <input type="checkbox" id="autoFeederToggle" checked>
+                      <span class="switch-slider"></span>
+                    </label>
+                  </div>
+                  <div class="control-toggle-row" style="gap: 12px;">
+                    <div class="control-text-col">
+                      <label class="control-name" for="feederPortionInput">Dispense Portion (grams)</label>
+                      <span class="control-help">Triggers Servo Motor rotation (90°)</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <input type="number" id="feederPortionInput" class="form-input" value="5" min="1" max="50" style="width: 72px; padding: 6px 10px;">
+                      <button type="button" class="btn btn-primary btn-sm" id="triggerFeederBtn">Feed Now</button>
+                    </div>
+                  </div>
+                  <div style="margin-top: 12px;">
+                    <span class="control-name" style="font-size: 0.82rem; display: block; margin-bottom: 6px;">Recent Feeder Log</span>
+                    <div id="feederLogList"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="settings-card" style="grid-column: 1 / -1;">
+                <div class="settings-card-header">
+                  <div>
+                    <h3 class="settings-card-title">OV2640 Camera Module &amp; HTTP Image Upload</h3>
+                    <span class="settings-card-subtitle" id="cameraSnapshotMeta">ESP32-S3 · OV2640 · HTTP Image Upload Interface</span>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                    <label class="switch-slider-wrap" title="Enable HTTP Image Upload Interface">
+                      <input type="checkbox" id="httpImageUploadToggle" checked>
+                      <span class="switch-slider"></span>
+                    </label>
+                    <button type="button" class="btn btn-outline btn-sm" id="captureSnapshotBtn">Test HTTP Upload</button>
+                  </div>
+                </div>
+                <div style="border-radius: 12px; overflow: hidden; border: 1px solid var(--border-subtle); background: #072238; max-height: 280px; display: flex; justify-content: center;">
+                  <img id="cameraSnapshotPreview" src="" alt="OV2640 Camera Snapshot" style="width: 100%; max-width: 720px; height: 240px; object-fit: cover; display: block;">
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top: 24px;">
+              <h3 class="chart-main-title" style="margin-bottom: 14px;">
+                <span>Hardware &amp; System Architecture (16 Components)</span>
+              </h3>
+              <div class="settings-grid-layout" id="hardwareComponentsGrid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Animated Wave Transition into Lagoon Floor Footer -->
+  <div class="aqua-wave-divider aqua-wave-divider--to-dark" style="background: #cbe7ff;" aria-hidden="true">
+    <svg viewBox="0 0 1440 54" preserveAspectRatio="none">
+      <path class="aqua-wave-path-1" d="M0 24 C240 2 480 46 720 24 C960 2 1200 46 1440 24 L1440 54 L0 54 Z" fill="#68baff" fill-opacity="0.34"/>
+      <path class="aqua-wave-path-2" d="M0 30 C240 48 480 10 720 30 C960 48 1200 10 1440 30 L1440 54 L0 54 Z" fill="#a6d6ff"/>
+    </svg>
+  </div>
+
+  <!-- ========== DEEP OCEAN FLOOR FOOTER ========== -->
+  <footer class="ts-footer aqua-section--dark" id="contact">
+    <div class="ts-container">
+      <h2 class="ts-footer__headline">Keep Every Drop<br>Light &amp; Clear.</h2>
+      <p class="ts-footer__sub">
+        Catat kalibrasi sensor manual atau ekspor histori SQLite langsung dari studio monitoring.
+      </p>
+      <div class="ts-footer__actions">
+        <button type="button" class="ts-footer__cta-big" onclick="App.openSamplingModal()">
+          <span>Log Field Sampling</span>
+          <span aria-hidden="true">→</span>
+        </button>
+        <button type="button" class="ts-link-btn" onclick="App.exportCurrentPondHistory()">
+          Export SQLite CSV ↓
+        </button>
+      </div>
+
+      <div class="ts-footer__bottom">
+        <span>© 2026 Aqua Guardian · ESP32 &amp; ESP32-S3 Aquarium IoT Studio (Node.js + SQLite)</span>
+        <div class="ts-footer__links">
+          <a href="detail.html">Sensor Analytics</a>
+          <a href="alerts.html">Incidents &amp; Alarms</a>
+          <a href="guide.html">Aquarium Standards</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="ts-hero__aquascape" aria-hidden="true" style="opacity: 0.45;">
+      <svg viewBox="0 0 1440 120" preserveAspectRatio="none" fill="none">
+        <g fill="#004cd6" fill-opacity="0.16">
+          <path class="aqua-plant-sway" d="M120 120 C112 84 128 58 116 32 C132 56 134 86 128 120 Z"/>
+          <path class="aqua-plant-sway--slow" d="M142 120 C150 92 140 68 152 46 C158 70 154 92 150 120 Z"/>
+          <path class="aqua-plant-sway" d="M1290 120 C1282 84 1298 58 1286 34 C1302 58 1304 86 1298 120 Z"/>
+        </g>
+      </svg>
+    </div>
+  </footer>
+
+  <!-- Sensor Calibration / Manual Sampling Modal -->
+  <div class="modal-overlay" id="samplingModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title">Record Manual Sensor Check</h3>
+        <button type="button" class="btn-icon" id="closeSamplingModalBtn" style="border: none;" aria-label="Close modal">✕</button>
+      </div>
+      <form id="manualSamplingForm">
+        <div class="modal-body">
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 14px;">
+            Log manual calibration or reference measurements to cross-verify DS18B20, Turbidity, BH1750, and Float Switch readings.
+          </p>
+          <div class="form-group">
+            <label class="form-label" for="sampleTempInput">DS18B20 Water Temperature (°C)</label>
+            <input type="number" step="0.1" id="sampleTempInput" class="form-input" placeholder="e.g. 26.5">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sampleTurbidityInput">Turbidity Sensor (NTU)</label>
+            <input type="number" step="0.1" id="sampleTurbidityInput" class="form-input" placeholder="e.g. 6.8">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sampleLightInput">BH1750 Ambient Light (lux)</label>
+            <input type="number" step="1" id="sampleLightInput" class="form-input" placeholder="e.g. 420">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sampleLevelInput">Float Switch Water Level</label>
+            <select id="sampleLevelInput" class="form-input">
+              <option value="1">1 — Normal Waterline</option>
+              <option value="0">0 — Low Water Alert</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="App.closeSamplingModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Check Data</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modular Scripts Architecture -->
+  <script src="js/icons.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/mockData.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/tankFeed.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/detail.js"></script>
+  <script src="js/alerts.js"></script>
+  <script src="js/guide.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
