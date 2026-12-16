@@ -5,6 +5,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
+    "start:hardware": "node server.js --lan",
+    "configure": "node hardware/configure.js",
     "test": "node --test backend/test_api.js"
   },
   "dependencies": {

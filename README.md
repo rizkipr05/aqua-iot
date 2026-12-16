@@ -144,3 +144,19 @@ Backend berjalan menggunakan **Node.js (Express)** dan **`sqlite3`** (N-API) den
    ```bash
    npm test
    ```
+
+---
+
+## ⚡ One-Click Install, Konfigurasi Hardware & Jalankan (Windows / Linux)
+
+Untuk langsung install dependensi, mengatur konfigurasi hardware (**ESP32 & ESP32-S3**), menyinkronkan SQLite, dan menjalankan server di LAN:
+
+- **Windows:** klik dua kali `start-aqua-guardian.bat` (atau jalankan `configure-hardware.bat` untuk konfigurasi ulang hardware).
+- **Linux / macOS:** jalankan `./start-aqua-guardian.sh` (gunakan `./start-aqua-guardian.sh --reconfigure` untuk konfigurasi ulang).
+- **Via npm:** `npm run configure` lalu `npm run start:hardware`.
+
+Skrip akan otomatis mendeteksi IP LAN PC, menghasilkan file header `firmware_config.h` untuk:
+- `hardware/esp32_aquarium_node/esp32_aquarium_node.ino` (DS18B20, Turbidity, BH1750, Float Switch, Servo Feeder, TJC HMI)
+- `hardware/esp32_s3_camera_node/esp32_s3_camera_node.ino` (OV2640 HTTP upload + MJPEG stream port 81)
+
+Jika `arduino-cli` dan port serial USB terdeteksi, wizard juga dapat langsung melakukan compile & upload ke board ESP32/ESP32-S3.
