@@ -7,6 +7,7 @@
     "start": "node server.js",
     "start:hardware": "node server.js --lan",
     "configure": "node hardware/configure.js",
+    "cv-worker": "python3 backend/cv_worker.py",
     "test": "node --test backend/test_api.js"
   },
   "dependencies": {

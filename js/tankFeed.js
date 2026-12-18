@@ -9,6 +9,7 @@ const TankFeed = {
     mode: 'live', // 'live' | 'snapshot' | 'stream'
     isPaused: false,
     showHud: true,
+    showDetections: true,
     streamUrl: '',
     localVideoUrl: null,
     activePondId: 'pond-1',
@@ -20,6 +21,18 @@ const TankFeed = {
     },
     pondName: 'Main Display Aquarium',
     pondType: 'Community Freshwater',
+    pondPopulation: '28 Fish',
+    backendFishCount: null,
+    latestSnapshot: null,
+    detectedBoxes: [],
+    detectionSource: 'Live Canvas CV',
+    analysisTimer: null,
+    analysisCanvas: null,
+    bgGrayFrame: null,
+    trackedBoxes: [],
+    streamCountWindow: [],
+    lastStreamSyncAt: 0,
+    streamCorsFallbackUsed: false,
     rafId: null,
     lastFrameTime: 0,
     initialized: false,
@@ -77,6 +90,13 @@ const TankFeed = {
           hudEl.classList.toggle('is-hidden', !this.state.showHud);
         }
         hudBtn.textContent = this.state.showHud ? 'Hide HUD' : 'Show HUD';
+      });
+    }
+
+    const detectBtn = document.getElementById('tankFeedDetectBtn');
+    if (detectBtn) {
+      detectBtn.addEventListener('click', () => {
+        this.toggleDetections();
       });
     }
 
@@ -173,7 +193,18 @@ const TankFeed = {
           ? 'LOCAL VIDEO FOOTAGE'
           : (hasStream ? 'ESP32-S3 MJPEG STREAM' : 'STREAM SETUP');
       }
+      this.resetStreamTracker();
+      if (hasVideo || hasStream) {
+        this.startStreamAnalysis();
+      } else {
+        this.stopStreamAnalysis();
+        this.state.detectedBoxes = [];
+        this.state.detectionSource = 'Awaiting Stream';
+        this.renderDetectionOverlay();
+        this.updateDetectionStatusUI();
+      }
     } else {
+      this.stopStreamAnalysis();
       if (streamVideo) streamVideo.classList.add('is-hidden');
       if (streamImg) streamImg.classList.add('is-hidden');
       if (streamPlaceholder) streamPlaceholder.classList.add('is-hidden');
@@ -182,7 +213,13 @@ const TankFeed = {
           ? 'ESP32-S3 · OV2640 SNAPSHOT'
           : 'LIVE TELEMETRY TANK FEED';
       }
+      if (this.state.mode === 'snapshot') {
+        this.runSnapshotDetection(this.state.latestSnapshot);
+      } else {
+        this.drawFrame(performance.now());
+      }
     }
+    this.updateDetectionButton();
   },
 
   attachStreamUrl(url) {
@@ -191,8 +228,18 @@ const TankFeed = {
       this.state.localVideoUrl = null;
     }
     this.state.streamUrl = url;
+    this.state.streamCorsFallbackUsed = false;
+    this.resetStreamTracker();
     const streamImg = document.getElementById('tankFeedStreamImg');
     if (streamImg) {
+      streamImg.crossOrigin = 'anonymous';
+      streamImg.onerror = () => {
+        if (!this.state.streamCorsFallbackUsed && streamImg.crossOrigin) {
+          this.state.streamCorsFallbackUsed = true;
+          streamImg.removeAttribute('crossorigin');
+          streamImg.src = url;
+        }
+      };
       streamImg.src = url;
       streamImg.alt = `Live ESP32-S3 stream for ${this.state.pondName}`;
     }
@@ -209,11 +256,17 @@ const TankFeed = {
     const objUrl = URL.createObjectURL(file);
     this.state.localVideoUrl = objUrl;
     this.state.streamUrl = '';
+    this.resetStreamTracker();
     const videoEl = document.getElementById('tankFeedVideo');
     if (videoEl) {
       videoEl.src = objUrl;
       videoEl.loop = true;
       videoEl.muted = true;
+      videoEl.onloadeddata = () => {
+        if (this.state.mode === 'stream' && this.state.showDetections) {
+          this.analyzeStreamMedia();
+        }
+      };
       videoEl.play().catch(() => {});
     }
     this.setMode('stream');
@@ -223,6 +276,8 @@ const TankFeed = {
   },
 
   clearCustomFeed() {
+    this.stopStreamAnalysis();
+    this.resetStreamTracker();
     if (this.state.localVideoUrl) {
       URL.revokeObjectURL(this.state.localVideoUrl);
       this.state.localVideoUrl = null;
@@ -243,6 +298,38 @@ const TankFeed = {
     const fileInput = document.getElementById('tankVideoFileInput');
     if (fileInput) fileInput.value = '';
     this.updateModeUI();
+  },
+
+  toggleDetections() {
+    this.state.showDetections = !this.state.showDetections;
+    this.updateDetectionButton();
+    if (this.state.mode === 'live') {
+      this.drawFrame(performance.now());
+    } else if (this.state.mode === 'snapshot') {
+      this.runSnapshotDetection(this.state.latestSnapshot);
+    } else if (this.state.mode === 'stream') {
+      if (this.state.showDetections && (this.state.localVideoUrl || this.state.streamUrl)) {
+        this.startStreamAnalysis();
+        this.analyzeStreamMedia();
+      } else {
+        this.stopStreamAnalysis();
+        this.renderDetectionOverlay();
+        this.updateDetectionStatusUI();
+      }
+    }
+  },
+
+  updateDetectionButton() {
+    const btn = document.getElementById('tankFeedDetectBtn');
+    if (btn) {
+      btn.textContent = this.state.showDetections ? 'Detection Box: ON' : 'Detection Box: OFF';
+      btn.classList.toggle('is-active', this.state.showDetections);
+      btn.setAttribute('aria-pressed', this.state.showDetections ? 'true' : 'false');
+    }
+    const overlay = document.getElementById('tankFeedOverlayCanvas');
+    if (overlay) {
+      overlay.classList.toggle('is-hidden', !this.state.showDetections);
+    }
   },
 
   toggleMotion() {
@@ -275,6 +362,10 @@ const TankFeed = {
     this.state.activePondId = pond.id;
     this.state.pondName = pond.name;
     this.state.pondType = pond.type;
+    this.state.pondPopulation = pond.population || 'N/A';
+    this.state.backendFishCount = (pond.detectedFishCount !== undefined && pond.detectedFishCount !== null)
+      ? Number(pond.detectedFishCount)
+      : null;
     if (pond.currentData) {
       this.state.telemetry = {
         temperature: Number(pond.currentData.temperature ?? 26.4),
@@ -285,7 +376,9 @@ const TankFeed = {
     }
 
     if (pondChanged) {
-      this.seedScene(pond.id);
+      this.seedScene(pond.id, this.state.backendFishCount);
+    } else if (this.state.backendFishCount !== null) {
+      this.syncSceneFishCount(pond.id, this.state.backendFishCount);
     }
 
     this.updateHudAndSidebar(state, pond);
@@ -333,7 +426,10 @@ const TankFeed = {
     const wqi = Utils.calculateWQI(pond.currentData, thresholds);
 
     if (sideTitle) sideTitle.textContent = pond.name;
-    if (sideMeta) sideMeta.textContent = `${pond.capacity} · ${pond.population} · ${pond.location}`;
+    const popLabel = (pond.detectedFishCount !== null && pond.detectedFishCount !== undefined)
+      ? `${pond.detectedFishCount} Fish (OV2640 CV)`
+      : pond.population;
+    if (sideMeta) sideMeta.textContent = `${pond.capacity} · ${popLabel} · ${pond.location}`;
     if (sideWqi) {
       sideWqi.textContent = `${wqi.score}/100 · ${wqi.label}`;
       sideWqi.style.color = wqi.color;
@@ -347,11 +443,23 @@ const TankFeed = {
   updateSnapshotImage(state, pond) {
     const snapImg = document.getElementById('tankFeedSnapshotImg');
     const snapMeta = document.getElementById('tankFeedSnapshotCaption');
-    const snap = (state.cameraSnapshots || []).find((s) => s.pondId === pond.id);
+    const snap = (state.cameraSnapshots || []).find((s) => s.pondId === pond.id) || null;
+    this.state.latestSnapshot = snap;
 
     if (snapImg && snap && snap.imageDataUrl) {
-      snapImg.src = snap.imageDataUrl;
+      snapImg.onload = () => {
+        if (this.state.mode === 'snapshot') {
+          this.runSnapshotDetection(snap);
+        }
+      };
+      if (snapImg.src !== snap.imageDataUrl) {
+        snapImg.src = snap.imageDataUrl;
+      } else if (this.state.mode === 'snapshot') {
+        this.runSnapshotDetection(snap);
+      }
       snapImg.alt = `OV2640 snapshot of ${pond.name}`;
+    } else if (this.state.mode === 'snapshot') {
+      this.runSnapshotDetection(snap);
     }
     if (snapMeta) {
       snapMeta.textContent = snap
@@ -398,9 +506,7 @@ const TankFeed = {
     Utils.setHTML(strip, html);
   },
 
-  seedScene(pondId) {
-    const W = 960;
-    const H = 540;
+  getFishPalette(pondId) {
     const palettes = {
       'pond-1': [
         { body: '#00d2ff', fin: '#0284c7', stripe: '#f43f5e', size: 1.0 },
@@ -420,25 +526,48 @@ const TankFeed = {
         { body: '#67e8f9', fin: '#06b6d4', stripe: '#ecfeff', size: 0.62 }
       ]
     };
+    return palettes[pondId] || palettes['pond-1'];
+  },
 
-    const fishTypes = palettes[pondId] || palettes['pond-1'];
-    const fishCount = pondId === 'pond-3' ? 11 : 9;
-    this.state.fish = Array.from({ length: fishCount }, (_, i) => {
-      const style = fishTypes[i % fishTypes.length];
-      const dir = i % 2 === 0 ? 1 : -1;
-      return {
-        x: 110 + ((i * 89) % (W - 220)),
-        y: 120 + ((i * 57) % (H - 225)),
-        vx: dir * (0.65 + (i % 4) * 0.22),
-        vy: ((i % 3) - 1) * 0.14,
-        dir,
-        phase: i * 0.9,
-        scale: style.size,
-        body: style.body,
-        fin: style.fin,
-        stripe: style.stripe
-      };
-    });
+  createFishItem(pondId, i, W = 960, H = 540) {
+    const fishTypes = this.getFishPalette(pondId);
+    const style = fishTypes[i % fishTypes.length];
+    const dir = i % 2 === 0 ? 1 : -1;
+    return {
+      x: 110 + ((i * 89) % (W - 220)),
+      y: 120 + ((i * 57) % (H - 225)),
+      vx: dir * (0.65 + (i % 4) * 0.22),
+      vy: ((i % 3) - 1) * 0.14,
+      dir,
+      phase: i * 0.9,
+      scale: style.size,
+      body: style.body,
+      fin: style.fin,
+      stripe: style.stripe
+    };
+  },
+
+  syncSceneFishCount(pondId, detectedCount) {
+    if (detectedCount === null || detectedCount === undefined) return;
+    const target = Math.max(1, Math.min(35, Math.round(Number(detectedCount))));
+    if (!Number.isFinite(target) || this.state.fish.length === target) return;
+    if (this.state.fish.length < target) {
+      for (let i = this.state.fish.length; i < target; i++) {
+        this.state.fish.push(this.createFishItem(pondId, i));
+      }
+    } else {
+      this.state.fish = this.state.fish.slice(0, target);
+    }
+  },
+
+  seedScene(pondId, detectedCount = null) {
+    const W = 960;
+    const H = 540;
+    const defaultCount = pondId === 'pond-3' ? 11 : 9;
+    const fishCount = (detectedCount !== null && detectedCount !== undefined)
+      ? Math.max(1, Math.min(35, Math.round(Number(detectedCount))))
+      : defaultCount;
+    this.state.fish = Array.from({ length: fishCount }, (_, i) => this.createFishItem(pondId, i, W, H));
 
     this.state.bubbles = Array.from({ length: 28 }, (_, i) => ({
       x: i < 16 ? 135 + (i % 5) * 8 + (Math.random() - 0.5) * 14 : 680 + (i % 4) * 12,
@@ -795,6 +924,466 @@ const TankFeed = {
     } else if (temperature < 24.0) {
       ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
       ctx.fillRect(0, 0, W, H);
+    }
+
+    if (this.state.mode === 'live') {
+      this.state.detectedBoxes = this.computeLiveFishBoxes(W, H, turbFactor);
+      this.state.detectionSource = this.state.backendFishCount !== null
+        ? 'Backend CV Sync'
+        : 'Live Canvas CV';
+      this.renderDetectionOverlay(W, H);
+      this.updateDetectionStatusUI();
+    }
+  },
+
+  computeLiveFishBoxes(W, H, turbFactor) {
+    const baseConf = Math.max(0.76, 0.97 - turbFactor * 0.14);
+    return this.state.fish.map((f, idx) => {
+      const s = f.scale;
+      const pad = 5 * s;
+      const left = (f.dir >= 0 ? f.x - 31 * s : f.x - 23 * s) - pad;
+      const right = (f.dir >= 0 ? f.x + 23 * s : f.x + 31 * s) + pad;
+      const top = f.y - 17 * s - pad;
+      const bottom = f.y + 13 * s + pad;
+      const x = Math.max(0, left / W);
+      const y = Math.max(0, top / H);
+      const w = Math.min(1 - x, (right - left) / W);
+      const h = Math.min(1 - y, (bottom - top) / H);
+      const confOffset = ((idx % 4) - 1.5) * 0.012;
+      return {
+        id: idx + 1,
+        x,
+        y,
+        w,
+        h,
+        label: 'fish',
+        confidence: Math.min(0.99, Math.max(0.72, baseConf + confOffset))
+      };
+    });
+  },
+
+  getAnalysisContext() {
+    if (!this.state.analysisCanvas) {
+      const c = document.createElement('canvas');
+      c.width = 240;
+      c.height = 135;
+      this.state.analysisCanvas = c;
+    }
+    return {
+      canvas: this.state.analysisCanvas,
+      ctx: this.state.analysisCanvas.getContext('2d', { willReadFrequently: true })
+    };
+  },
+
+  resetStreamTracker() {
+    this.state.bgGrayFrame = null;
+    this.state.trackedBoxes = [];
+    this.state.streamCountWindow = [];
+    this.state.lastStreamSyncAt = 0;
+  },
+
+  startStreamAnalysis() {
+    if (this.state.analysisTimer || !this.state.showDetections) return;
+    this.state.analysisTimer = setInterval(() => {
+      if (this.state.mode === 'stream' && this.state.showDetections) {
+        this.analyzeStreamMedia();
+      }
+    }, 130);
+  },
+
+  stopStreamAnalysis() {
+    if (this.state.analysisTimer) {
+      clearInterval(this.state.analysisTimer);
+      this.state.analysisTimer = null;
+    }
+  },
+
+  runSnapshotDetection(snap) {
+    if (!this.state.showDetections) {
+      this.state.detectedBoxes = [];
+      this.renderDetectionOverlay();
+      this.updateDetectionStatusUI();
+      return;
+    }
+
+    if (snap && Array.isArray(snap.detections) && snap.detections.length > 0) {
+      this.state.detectedBoxes = snap.detections.map((d, idx) => ({
+        id: d.id || idx + 1,
+        x: Math.max(0, Math.min(1, Number(d.x || 0))),
+        y: Math.max(0, Math.min(1, Number(d.y || 0))),
+        w: Math.max(0.02, Math.min(1, Number(d.w || 0.08))),
+        h: Math.max(0.02, Math.min(1, Number(d.h || 0.08))),
+        label: d.label || 'fish',
+        confidence: Number.isFinite(Number(d.confidence)) ? Number(d.confidence) : 0.92
+      }));
+      this.state.detectionSource = 'Backend CV';
+      const snapImg = document.getElementById('tankFeedSnapshotImg');
+      this.renderDetectionOverlay(snapImg?.naturalWidth || 960, snapImg?.naturalHeight || 540);
+      this.updateDetectionStatusUI();
+      return;
+    }
+
+    const snapImg = document.getElementById('tankFeedSnapshotImg');
+    if (!snapImg || !snapImg.complete || !snapImg.naturalWidth) {
+      this.state.detectedBoxes = [];
+      this.state.detectionSource = 'Awaiting Snapshot';
+      this.renderDetectionOverlay();
+      this.updateDetectionStatusUI();
+      return;
+    }
+
+    const boxes = this.detectBlobsFromElement(snapImg, false);
+    if (boxes === null) {
+      this.state.detectedBoxes = [];
+      this.state.detectionSource = 'CORS Protected';
+    } else {
+      this.state.detectedBoxes = boxes;
+      this.state.detectionSource = 'Snapshot CV';
+    }
+    this.renderDetectionOverlay(snapImg.naturalWidth, snapImg.naturalHeight);
+    this.updateDetectionStatusUI();
+  },
+
+  analyzeStreamMedia() {
+    const videoEl = document.getElementById('tankFeedVideo');
+    const streamImg = document.getElementById('tankFeedStreamImg');
+    const hasVideo = Boolean(this.state.localVideoUrl) && videoEl && videoEl.readyState >= 2 && videoEl.videoWidth > 0;
+    const hasStream = Boolean(this.state.streamUrl) && streamImg && streamImg.complete && streamImg.naturalWidth > 0;
+
+    if (!hasVideo && !hasStream) return;
+
+    const mediaEl = hasVideo ? videoEl : streamImg;
+    const srcW = hasVideo ? videoEl.videoWidth : streamImg.naturalWidth;
+    const srcH = hasVideo ? videoEl.videoHeight : streamImg.naturalHeight;
+    const useMotion = hasVideo ? !videoEl.paused : true;
+
+    const rawBoxes = this.detectBlobsFromElement(mediaEl, useMotion);
+    if (rawBoxes === null) {
+      this.state.detectedBoxes = [];
+      this.state.detectionSource = 'Stream CORS Blocked';
+      this.renderDetectionOverlay(srcW, srcH);
+      this.updateDetectionStatusUI();
+      return;
+    }
+
+    this.state.detectedBoxes = this.smoothTrackedBoxes(rawBoxes);
+    this.state.detectionSource = hasVideo ? 'Video Motion CV' : 'MJPEG Motion CV';
+    this.renderDetectionOverlay(srcW, srcH);
+    this.updateDetectionStatusUI();
+
+    // Auto-sync live hardware MJPEG stream count to backend every 4s
+    if (hasStream && typeof App !== 'undefined' && App.syncDetectedFishCount) {
+      const win = this.state.streamCountWindow;
+      win.push(this.state.detectedBoxes.length);
+      if (win.length > 15) win.shift();
+      const now = Date.now();
+      if (now - this.state.lastStreamSyncAt >= 4000) {
+        this.state.lastStreamSyncAt = now;
+        const sorted = [...win].sort((a, b) => a - b);
+        const pIdx = Math.min(sorted.length - 1, Math.floor(sorted.length * 0.85));
+        const stableCount = Math.max(this.state.detectedBoxes.length, sorted[pIdx] || 0);
+        App.syncDetectedFishCount(this.state.activePondId, stableCount);
+      }
+    }
+  },
+
+  detectBlobsFromElement(mediaEl, useMotion) {
+    const { canvas, ctx } = this.getAnalysisContext();
+    if (!ctx) return [];
+    const W = canvas.width;
+    const H = canvas.height;
+
+    let imgData;
+    try {
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(mediaEl, 0, 0, W, H);
+      imgData = ctx.getImageData(0, 0, W, H).data;
+    } catch (_err) {
+      return null;
+    }
+
+    const totalPixels = W * H;
+    const gray = new Float32Array(totalPixels);
+    const rowR = new Float32Array(H);
+    const rowG = new Float32Array(H);
+    const rowB = new Float32Array(H);
+
+    for (let y = 0; y < H; y++) {
+      let rSum = 0;
+      let gSum = 0;
+      let bSum = 0;
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        const p = i * 4;
+        const r = imgData[p];
+        const g = imgData[p + 1];
+        const b = imgData[p + 2];
+        gray[i] = 0.299 * r + 0.587 * g + 0.114 * b;
+        rSum += r;
+        gSum += g;
+        bSum += b;
+      }
+      rowR[y] = rSum / W;
+      rowG[y] = gSum / W;
+      rowB[y] = bSum / W;
+    }
+
+    if (!this.state.bgGrayFrame || this.state.bgGrayFrame.length !== totalPixels) {
+      this.state.bgGrayFrame = new Float32Array(gray);
+    }
+    const bg = this.state.bgGrayFrame;
+
+    // Coarse 2x2 grid for fast connected-component clustering
+    const gW = W >> 1;
+    const gH = H >> 1;
+    const mask = new Uint8Array(gW * gH);
+    const yStart = Math.max(4, Math.round(gH * 0.11));
+    const yEnd = Math.min(gH - 4, Math.round(gH * 0.87));
+
+    for (let gy = yStart; gy < yEnd; gy++) {
+      for (let gx = 2; gx < gW - 2; gx++) {
+        const x = gx << 1;
+        const y = gy << 1;
+        const i = y * W + x;
+        const p = i * 4;
+        const r = imgData[p];
+        const g = imgData[p + 1];
+        const b = imgData[p + 2];
+
+        const motionDiff = useMotion ? Math.abs(gray[i] - bg[i]) : 0;
+        const colorDist = Math.hypot(r - rowR[y], g - rowG[y], b - rowB[y]);
+        const warmBoost = r > b + 15 ? 24 : 0;
+        const brightFishBoost = (!useMotion && gray[i] > 145 && colorDist > 42) ? 26 : 0;
+        const isGreenPlantTint = !useMotion && g > r + 40 && g > b - 10 && r < 40;
+
+        const isForeground = useMotion
+          ? (motionDiff > 15 || (colorDist + warmBoost > 72 && motionDiff > 6))
+          : (!isGreenPlantTint && (colorDist + warmBoost + brightFishBoost > 64));
+
+        if (isForeground) {
+          mask[gy * gW + gx] = 1;
+        }
+      }
+    }
+
+    if (useMotion) {
+      for (let i = 0; i < totalPixels; i++) {
+        const diff = Math.abs(gray[i] - bg[i]);
+        const rate = diff > 15 ? 0.03 : 0.1;
+        bg[i] = bg[i] * (1 - rate) + gray[i] * rate;
+      }
+    }
+
+    const visited = new Uint8Array(gW * gH);
+    const blobs = [];
+    const queue = new Int32Array(gW * gH);
+
+    for (let gy = yStart; gy < yEnd; gy++) {
+      for (let gx = 2; gx < gW - 2; gx++) {
+        const startIdx = gy * gW + gx;
+        if (!mask[startIdx] || visited[startIdx]) continue;
+
+        let head = 0;
+        let tail = 0;
+        queue[tail++] = startIdx;
+        visited[startIdx] = 1;
+
+        let minX = gx;
+        let maxX = gx;
+        let minY = gy;
+        let maxY = gy;
+        let cells = 0;
+
+        while (head < tail) {
+          const cur = queue[head++];
+          const cx = cur % gW;
+          const cy = (cur / gW) | 0;
+          cells++;
+          if (cx < minX) minX = cx;
+          if (cx > maxX) maxX = cx;
+          if (cy < minY) minY = cy;
+          if (cy > maxY) maxY = cy;
+
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              if (dx === 0 && dy === 0) continue;
+              const nx = cx + dx;
+              const ny = cy + dy;
+              if (nx < 2 || nx >= gW - 2 || ny < yStart || ny >= yEnd) continue;
+              const nIdx = ny * gW + nx;
+              if (mask[nIdx] && !visited[nIdx]) {
+                visited[nIdx] = 1;
+                queue[tail++] = nIdx;
+              }
+            }
+          }
+        }
+
+        const bw = (maxX - minX + 1) / gW;
+        const bh = (maxY - minY + 1) / gH;
+        const areaFrac = bw * bh;
+        if (cells >= 3 && bw >= 0.018 && bh >= 0.016 && areaFrac <= 0.24 && (useMotion || bh <= bw * 1.4)) {
+          const padX = 0.012;
+          const padY = 0.015;
+          const x = Math.max(0, minX / gW - padX);
+          const y = Math.max(0, minY / gH - padY);
+          const w = Math.min(1 - x, bw + padX * 2);
+          const h = Math.min(1 - y, bh + padY * 2);
+          const fillRatio = Math.min(1, cells / ((maxX - minX + 1) * (maxY - minY + 1)));
+          const confidence = Math.min(0.96, Math.max(0.71, 0.72 + fillRatio * 0.24));
+          blobs.push({ x, y, w, h, label: 'fish', confidence });
+        }
+      }
+    }
+
+    blobs.sort((a, b) => (b.w * b.h) - (a.w * a.h));
+    return blobs.slice(0, 14).map((b, idx) => ({ ...b, id: idx + 1 }));
+  },
+
+  smoothTrackedBoxes(rawBoxes) {
+    const prev = this.state.trackedBoxes || [];
+    const next = rawBoxes.map((box, idx) => {
+      const cx = box.x + box.w * 0.5;
+      const cy = box.y + box.h * 0.5;
+      let match = null;
+      let bestDist = 0.09;
+      for (const p of prev) {
+        const px = p.x + p.w * 0.5;
+        const py = p.y + p.h * 0.5;
+        const dist = Math.hypot(cx - px, cy - py);
+        if (dist < bestDist) {
+          bestDist = dist;
+          match = p;
+        }
+      }
+      if (!match) return { ...box, id: idx + 1 };
+      const alpha = 0.45;
+      return {
+        id: match.id,
+        x: match.x * (1 - alpha) + box.x * alpha,
+        y: match.y * (1 - alpha) + box.y * alpha,
+        w: match.w * (1 - alpha) + box.w * alpha,
+        h: match.h * (1 - alpha) + box.h * alpha,
+        label: 'fish',
+        confidence: match.confidence * 0.5 + box.confidence * 0.5
+      };
+    });
+    this.state.trackedBoxes = next;
+    return next;
+  },
+
+  getCoverTransform(srcW, srcH, dstW, dstH) {
+    if (!srcW || !srcH) return { x: 0, y: 0, w: dstW, h: dstH };
+    const scale = Math.max(dstW / srcW, dstH / srcH);
+    const w = srcW * scale;
+    const h = srcH * scale;
+    return {
+      x: (dstW - w) * 0.5,
+      y: (dstH - h) * 0.5,
+      w,
+      h
+    };
+  },
+
+  renderDetectionOverlay(srcW = 960, srcH = 540) {
+    const overlay = document.getElementById('tankFeedOverlayCanvas');
+    if (!overlay) return;
+    const ctx = overlay.getContext('2d');
+    if (!ctx) return;
+
+    const W = overlay.width;
+    const H = overlay.height;
+    ctx.clearRect(0, 0, W, H);
+
+    if (!this.state.showDetections) return;
+    const boxes = this.state.detectedBoxes || [];
+    if (!boxes.length) return;
+
+    const cover = this.getCoverTransform(srcW, srcH, W, H);
+    ctx.save();
+    ctx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+    ctx.textBaseline = 'middle';
+
+    boxes.forEach((box, idx) => {
+      const bx = cover.x + box.x * cover.w;
+      const by = cover.y + box.y * cover.h;
+      const bw = Math.max(18, box.w * cover.w);
+      const bh = Math.max(14, box.h * cover.h);
+
+      if (bx + bw < 0 || by + bh < 0 || bx > W || by > H) return;
+
+      // Translucent fill & crisp green bounding box
+      ctx.fillStyle = 'rgba(34, 197, 94, 0.08)';
+      ctx.fillRect(bx, by, bw, bh);
+
+      ctx.strokeStyle = '#22c55e';
+      ctx.lineWidth = 1.75;
+      ctx.strokeRect(bx, by, bw, bh);
+
+      // Corner accent ticks
+      const cLen = Math.min(10, bw * 0.28, bh * 0.28);
+      ctx.strokeStyle = '#4ade80';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      // Top-left
+      ctx.moveTo(bx, by + cLen);
+      ctx.lineTo(bx, by);
+      ctx.lineTo(bx + cLen, by);
+      // Top-right
+      ctx.moveTo(bx + bw - cLen, by);
+      ctx.lineTo(bx + bw, by);
+      ctx.lineTo(bx + bw, by + cLen);
+      // Bottom-left
+      ctx.moveTo(bx, by + bh - cLen);
+      ctx.lineTo(bx, by + bh);
+      ctx.lineTo(bx + cLen, by + bh);
+      // Bottom-right
+      ctx.moveTo(bx + bw - cLen, by + bh);
+      ctx.lineTo(bx + bw, by + bh);
+      ctx.lineTo(bx + bw, by + bh - cLen);
+      ctx.stroke();
+
+      // Label tag
+      const pct = Math.round((box.confidence || 0.9) * 100);
+      const labelText = `${box.label || 'fish'} #${box.id || idx + 1} · ${pct}%`;
+      const textW = ctx.measureText(labelText).width;
+      const tagW = textW + 10;
+      const tagH = 17;
+      const tagX = Math.max(2, Math.min(W - tagW - 2, bx));
+      const tagY = by >= tagH + 4 ? by - tagH - 2 : by + 2;
+
+      ctx.fillStyle = 'rgba(21, 128, 61, 0.92)';
+      ctx.fillRect(tagX, tagY, tagW, tagH);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(labelText, tagX + 5, tagY + tagH * 0.5 + 0.5);
+    });
+
+    ctx.restore();
+  },
+
+  updateDetectionStatusUI() {
+    const hudDetected = document.getElementById('tankHudDetected');
+    const sideDetected = document.getElementById('feedSideDetected');
+    const sideSource = document.getElementById('feedSideDetectSource');
+
+    const activeCount = this.state.showDetections ? (this.state.detectedBoxes || []).length : null;
+
+    if (hudDetected) {
+      hudDetected.textContent = !this.state.showDetections
+        ? 'Detection: OFF'
+        : `Detected: ${activeCount ?? 0} Fish`;
+    }
+    if (sideDetected) {
+      sideDetected.textContent = !this.state.showDetections
+        ? 'Paused (OFF)'
+        : `${activeCount ?? 0} Fish`;
+    }
+    if (sideSource) {
+      const sourceText = !this.state.showDetections ? 'Overlay Hidden' : this.state.detectionSource;
+      const backendNote = this.state.backendFishCount !== null
+        ? ` · API CV: ${this.state.backendFishCount}`
+        : '';
+      sideSource.textContent = `${this.state.pondPopulation} · ${sourceText}${backendNote}`;
     }
   },
 

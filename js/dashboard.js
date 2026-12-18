@@ -267,7 +267,11 @@ const DashboardView = {
     const aeratorShort = String(pond.aeratorStatus || '').split('(')[0].trim();
     const biomassParts = String(pond.biomass || '').split('(');
     const biomassMain = biomassParts[0].trim();
-    const biomassSub = biomassParts[1] ? biomassParts[1].replace(')', '').trim() : pond.population;
+    const hasCvCount = pond.detectedFishCount !== null && pond.detectedFishCount !== undefined;
+    const baseSub = biomassParts[1] ? biomassParts[1].replace(')', '').trim() : pond.population;
+    const biomassSub = hasCvCount
+      ? `${pond.detectedFishCount} Fish (OV2640 CV)`
+      : baseSub;
 
     const kpiHtml = `
       <div class="ts-kpi-card">

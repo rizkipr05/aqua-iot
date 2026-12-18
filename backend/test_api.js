@@ -5,7 +5,61 @@ const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
+const zlib = require('node:zlib');
 const { afterEach, beforeEach, describe, it } = require('node:test');
+
+function createTestAquariumPngDataUrl(spots = []) {
+  const w = 240;
+  const h = 135;
+  const raw = Buffer.alloc((w * 3 + 1) * h);
+  for (let y = 0; y < h; y++) {
+    const rowStart = y * (w * 3 + 1);
+    raw[rowStart] = 0;
+    for (let x = 0; x < w; x++) {
+      const idx = rowStart + 1 + x * 3;
+      const isSpot = spots.some((s) => x >= s.x && x < s.x + s.w && y >= s.y && y < s.y + s.h);
+      if (isSpot) {
+        raw[idx] = 250;
+        raw[idx + 1] = 140;
+        raw[idx + 2] = 35;
+      } else {
+        raw[idx] = 14;
+        raw[idx + 1] = 74;
+        raw[idx + 2] = 130;
+      }
+    }
+  }
+  const crcTable = new Uint32Array(256).map((_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    return c >>> 0;
+  });
+  const crc32 = (buf) => {
+    let c = 0xffffffff;
+    for (let i = 0; i < buf.length; i++) c = crcTable[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type, data) => {
+    const typeBuf = Buffer.from(type, 'ascii');
+    const lenBuf = Buffer.alloc(4);
+    lenBuf.writeUInt32BE(data.length, 0);
+    const crcBuf = Buffer.alloc(4);
+    crcBuf.writeUInt32BE(crc32(Buffer.concat([typeBuf, data])), 0);
+    return Buffer.concat([lenBuf, typeBuf, data, crcBuf]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0);
+  ihdr.writeUInt32BE(h, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 2;
+  const png = Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    chunk('IHDR', ihdr),
+    chunk('IDAT', zlib.deflateSync(raw)),
+    chunk('IEND', Buffer.alloc(0))
+  ]);
+  return `data:image/png;base64,${png.toString('base64')}`;
+}
 
 const { seedDatabase } = require('./seed');
 const { startServer } = require('./server');
@@ -269,5 +323,64 @@ describe('Aqua Guardian Aquarium IoT Node.js + SQLite API', () => {
       const r = await httpRequest(port, forbidden);
       assert.ok(r.status === 403 || r.status === 404, `Expected 403/404 for ${forbidden}, got ${r.status}`);
     }
+  });
+
+  it('persists optional CV fishCount and detection boxes from camera uploads and telemetry', async () => {
+    const uploadRes = await httpRequest(port, '/api/ponds/pond-2/camera/upload', 'POST', {
+      imageBase64: 'AAAA',
+      resolution: 'SVGA (800x600)',
+      detections: [
+        { x: 0.15, y: 0.3, w: 0.1, h: 0.08, label: 'fish', confidence: 0.94 },
+        { x: 0.55, y: 0.48, w: 0.12, h: 0.09, label: 'fish', confidence: 0.91 }
+      ]
+    });
+    assert.equal(uploadRes.status, 201);
+    const uploadBody = JSON.parse(uploadRes.body);
+    assert.equal(uploadBody.snapshot.fishCount, 2);
+    assert.equal(uploadBody.snapshot.detections.length, 2);
+
+    const pondRes1 = await httpRequest(port, '/api/ponds/pond-2');
+    assert.equal(pondRes1.status, 200);
+    assert.equal(JSON.parse(pondRes1.body).pond.detectedFishCount, 2);
+
+    const telRes = await httpRequest(port, '/api/telemetry', 'POST', {
+      pondId: 'pond-2',
+      temperature: 25.9,
+      turbidity: 4.8,
+      light: 670,
+      waterLevel: 1,
+      fishCount: 18
+    });
+    assert.equal(telRes.status, 201);
+    const telBody = JSON.parse(telRes.body);
+    assert.equal(telBody.reading.fishCount, 18);
+    assert.equal(telBody.pond.detectedFishCount, 18);
+  });
+
+  it('auto-detects fish count from raw OV2640 image upload and supports PATCH /api/ponds/:pondId', async () => {
+    const imageDataUrl = createTestAquariumPngDataUrl([
+      { x: 30, y: 36, w: 22, h: 12 },
+      { x: 95, y: 58, w: 24, h: 12 },
+      { x: 165, y: 44, w: 20, h: 11 },
+      { x: 120, y: 92, w: 22, h: 12 }
+    ]);
+
+    const uploadRes = await httpRequest(port, '/api/ponds/pond-1/camera/upload', 'POST', {
+      imageDataUrl,
+      resolution: 'SVGA (800x600)',
+      controller: 'ESP32-S3',
+      cameraModule: 'OV2640'
+    });
+    assert.equal(uploadRes.status, 201);
+    const uploadBody = JSON.parse(uploadRes.body);
+    assert.equal(uploadBody.snapshot.fishCount, 4);
+    assert.equal(uploadBody.snapshot.detections.length, 4);
+    assert.equal(uploadBody.pond.detectedFishCount, 4);
+
+    const patchRes = await httpRequest(port, '/api/ponds/pond-1', 'PATCH', {
+      detectedFishCount: 12
+    });
+    assert.equal(patchRes.status, 200);
+    assert.equal(JSON.parse(patchRes.body).pond.detectedFishCount, 12);
   });
 });

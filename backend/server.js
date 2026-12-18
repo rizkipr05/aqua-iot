@@ -4,6 +4,7 @@ const path = require('node:path');
 const cors = require('cors');
 const express = require('express');
 const dbMod = require('./database');
+const fishDetector = require('./fishDetector');
 const { HARDWARE_COMPONENTS, seedDatabase } = require('./seed');
 
 const ALLOWED_HTML_PAGES = new Set(['index.html', 'detail.html', 'alerts.html', 'guide.html']);
@@ -62,7 +63,7 @@ async function createApp(options = {}) {
   app.locals.dbPath = resolvedDbPath;
 
   app.use('/api', cors());
-  app.use('/api', express.json({ limit: '1mb' }));
+  app.use('/api', express.json({ limit: '4mb' }));
   app.use('/api', (req, res, next) => {
     res.set('Cache-Control', 'no-store');
     next();
@@ -119,6 +120,14 @@ async function createApp(options = {}) {
       if (!pond) {
         throw new dbMod.HttpError(404, 'Pond not found');
       }
+      res.json({ pond });
+    })
+  );
+
+  app.patch(
+    '/api/ponds/:pondId',
+    asyncHandler(async (req, res) => {
+      const pond = await dbMod.updatePondFishCount(db, req.params.pondId, req.body || {});
       res.json({ pond });
     })
   );
@@ -227,7 +236,17 @@ async function createApp(options = {}) {
   app.post(
     '/api/ponds/:pondId/camera/upload',
     asyncHandler(async (req, res) => {
-      const result = await dbMod.saveCameraSnapshot(db, req.params.pondId, req.body || {});
+      const payload = { ...(req.body || {}) };
+      const hasExplicitCv = payload.detections !== undefined || payload.fishCount !== undefined;
+      if (!hasExplicitCv) {
+        const imageInput = payload.imageDataUrl || payload.imageBase64;
+        const cvResult = await fishDetector.detectFishFromImage(imageInput);
+        if (cvResult) {
+          payload.fishCount = cvResult.fishCount;
+          payload.detections = cvResult.detections;
+        }
+      }
+      const result = await dbMod.saveCameraSnapshot(db, req.params.pondId, payload);
       res.status(201).json(result);
     })
   );

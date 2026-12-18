@@ -55,6 +55,13 @@ const Api = {
     return this.request('/api/ponds');
   },
 
+  updatePond(pondId, payload) {
+    return this.request(`/api/ponds/${encodeURIComponent(pondId)}`, {
+      method: 'PATCH',
+      body: payload
+    });
+  },
+
   getHistory(pondId, range = '24h') {
     const q = encodeURIComponent(range);
     return this.request(`/api/ponds/${encodeURIComponent(pondId)}/history?range=${q}`);

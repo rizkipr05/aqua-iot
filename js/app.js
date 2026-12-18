@@ -683,9 +683,18 @@ const App = {
 
   startSimulation() {
     this.stopSimulation();
-    if (!this.data.liveSimulation) return;
     const hasLiveView = typeof DashboardView !== 'undefined' || typeof DetailView !== 'undefined';
     if (!hasLiveView) return;
+
+    if (!this.data.liveSimulation) {
+      if (this.data.backendConnected && typeof Api !== 'undefined') {
+        const pollMs = Math.max(3000, Number(this.data.simulationSpeed) || 3500);
+        this.hwTimerId = setInterval(() => {
+          this.pollHardwareUpdates();
+        }, pollMs);
+      }
+      return;
+    }
 
     this.timerId = setInterval(() => {
       this.triggerSingleSimulationTick();
@@ -696,6 +705,43 @@ const App = {
     if (this.timerId) {
       clearInterval(this.timerId);
       this.timerId = null;
+    }
+    if (this.hwTimerId) {
+      clearInterval(this.hwTimerId);
+      this.hwTimerId = null;
+    }
+  },
+
+  async pollHardwareUpdates() {
+    if (this.data.isTicking || !this.data.backendConnected || typeof Api === 'undefined') return;
+    this.data.isTicking = true;
+    try {
+      const boot = await Api.getBootstrap();
+      if (!boot || !boot.ponds) return;
+      this.data.ponds = boot.ponds;
+      if (boot.cameraSnapshots) this.data.cameraSnapshots = boot.cameraSnapshots;
+      if (boot.alerts) this.data.alerts = boot.alerts;
+      if (boot.feederEvents) this.data.feederEvents = boot.feederEvents;
+      this.data.lastSyncTime = new Date(boot.serverTime || Date.now());
+
+      this.renderHeaderAndNavigation();
+      if (typeof DashboardView !== 'undefined') {
+        DashboardView.renderKPIs(this.data);
+        DashboardView.updateLiveValuesOnly(this.data);
+        DashboardView.renderHardwarePanel(this.data);
+      }
+      if (typeof DetailView !== 'undefined') {
+        DetailView.renderHero(this.data);
+        DetailView.renderTable(this.data);
+      }
+      const syncElem = document.getElementById('lastSyncText');
+      if (syncElem) {
+        syncElem.textContent = `Hardware Synced: ${Utils.formatTime(this.data.lastSyncTime)}`;
+      }
+    } catch (_err) {
+      // Ignore transient poll errors in hardware mode
+    } finally {
+      this.data.isTicking = false;
     }
   },
 
@@ -978,13 +1024,20 @@ const App = {
             res.snapshot,
             ...(this.data.cameraSnapshots || []).filter(s => s.pondId !== pond.id)
           ];
+          if (res.pond) {
+            this.replacePondInState(res.pond);
+          }
           if (typeof DashboardView !== 'undefined') {
+            DashboardView.renderKPIs(this.data);
             DashboardView.renderHardwarePanel(this.data);
           }
           if (typeof TankFeed !== 'undefined') {
             TankFeed.setMode('snapshot');
           }
-          this.showToast('OV2640 snapshot uploaded via ESP32-S3 HTTP');
+          const cvMsg = res.snapshot.fishCount !== null && res.snapshot.fishCount !== undefined
+            ? ` · ${res.snapshot.fishCount} Fish Detected`
+            : '';
+          this.showToast(`OV2640 snapshot uploaded via ESP32-S3 HTTP${cvMsg}`);
         }
         return;
       } catch (err) {
@@ -1014,6 +1067,22 @@ const App = {
       TankFeed.setMode('snapshot');
     }
     this.showToast('OV2640 snapshot captured locally');
+  },
+
+  async syncDetectedFishCount(pondId, fishCount) {
+    if (!this.data.backendConnected || typeof Api === 'undefined' || !pondId) return;
+    if (!Number.isFinite(Number(fishCount))) return;
+    try {
+      const res = await Api.updatePond(pondId, { detectedFishCount: Math.round(Number(fishCount)) });
+      if (res && res.pond) {
+        this.replacePondInState(res.pond);
+        if (typeof DashboardView !== 'undefined') {
+          DashboardView.renderKPIs(this.data);
+        }
+      }
+    } catch (_err) {
+      // Ignore background stream sync errors
+    }
   },
 
   async setCadence(ms) {

@@ -247,6 +247,7 @@
                   <img id="tankFeedSnapshotImg" class="feed-stage__media is-hidden" src="" alt="OV2640 aquarium camera snapshot">
                   <img id="tankFeedStreamImg" class="feed-stage__media is-hidden" src="" alt="ESP32-S3 live MJPEG camera stream">
                   <video id="tankFeedVideo" class="feed-stage__media is-hidden" controls playsinline></video>
+                  <canvas id="tankFeedOverlayCanvas" class="feed-stage__overlay" width="960" height="540" aria-hidden="true"></canvas>
 
                   <div class="feed-stream-empty is-hidden" id="tankFeedStreamEmpty">
                     <strong>Connect ESP32-S3 Camera Stream or Local Tank Video</strong>
@@ -270,6 +271,7 @@
                         <span class="feed-hud__chip" id="tankHudTurb">6.8 NTU</span>
                         <span class="feed-hud__chip" id="tankHudLight">420 lux</span>
                         <span class="feed-hud__chip" id="tankHudLevel">Level OK</span>
+                        <span class="feed-hud__chip feed-hud__chip--detect" id="tankHudDetected">Detected: 9 Fish</span>
                       </div>
                     </div>
                   </div>
@@ -279,6 +281,7 @@
                   <div class="feed-toolbar__group">
                     <button type="button" class="feed-btn" id="tankFeedMotionBtn">Pause Feed</button>
                     <button type="button" class="feed-btn" id="tankFeedHudBtn">Hide HUD</button>
+                    <button type="button" class="feed-btn feed-btn--detect is-active" id="tankFeedDetectBtn" aria-pressed="true">Detection Box: ON</button>
                   </div>
                   <div class="feed-toolbar__group">
                     <button type="button" class="feed-btn feed-btn--accent" id="tankFeedCaptureBtn">Capture OV2640 Frame</button>
@@ -324,6 +327,14 @@
                   <div class="feed-mini-tile">
                     <span class="feed-mini-tile__label">Float Switch</span>
                     <span class="feed-mini-tile__val" id="feedSideLevel">1 (Normal)</span>
+                  </div>
+                  <div class="feed-mini-tile feed-mini-tile--detect">
+                    <span class="feed-mini-tile__label">CV Fish Detected</span>
+                    <span class="feed-mini-tile__val" id="feedSideDetected">9 Fish</span>
+                  </div>
+                  <div class="feed-mini-tile">
+                    <span class="feed-mini-tile__label">Stocked / Source</span>
+                    <span class="feed-mini-tile__val feed-mini-tile__val--sm" id="feedSideDetectSource">28 Fish · Live Canvas CV</span>
                   </div>
                 </div>
 

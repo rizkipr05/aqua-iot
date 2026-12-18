@@ -309,6 +309,43 @@ async function initDb(db) {
       updated_at TEXT NOT NULL
     );
   `);
+
+  await ensureColumn(db, 'ponds', 'detected_fish_count', 'INTEGER');
+  await ensureColumn(db, 'ponds', 'detected_fish_updated_at', 'TEXT');
+  await ensureColumn(db, 'camera_snapshots', 'fish_count', 'INTEGER');
+  await ensureColumn(db, 'camera_snapshots', 'detections_json', 'TEXT');
+}
+
+async function ensureColumn(db, table, column, ddlType) {
+  const cols = await db.all(`PRAGMA table_info(${table})`);
+  if (!cols.some((c) => c.name === column)) {
+    await db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${ddlType};`);
+  }
+}
+
+function normalizeOptionalFishCount(raw) {
+  if (raw === undefined || raw === null || raw === '') return null;
+  const num = Number(raw);
+  if (!Number.isFinite(num) || num < 0 || num > 10000) {
+    throw new HttpError(400, `Invalid fishCount value: ${raw}`);
+  }
+  return Math.round(num);
+}
+
+function normalizeDetectionsPayload(raw) {
+  if (raw === undefined || raw === null) return null;
+  if (!Array.isArray(raw)) {
+    throw new HttpError(400, 'detections must be an array');
+  }
+  return raw.slice(0, 100).map((d, idx) => ({
+    id: d && d.id !== undefined ? Number(d.id) : idx + 1,
+    x: Number(d?.x ?? 0),
+    y: Number(d?.y ?? 0),
+    w: Number(d?.w ?? 0),
+    h: Number(d?.h ?? 0),
+    label: d?.label ? String(d.label) : 'fish',
+    confidence: Number.isFinite(Number(d?.confidence)) ? Number(d.confidence) : 0.9
+  }));
 }
 
 function formatValue(value, decimals) {
@@ -452,6 +489,8 @@ async function pondRowToDict(db, row) {
     aeratorStatus: row.aerator_status,
     location: row.location,
     sensorHardware: row.sensor_hardware,
+    detectedFishCount: row.detected_fish_count !== undefined && row.detected_fish_count !== null ? Number(row.detected_fish_count) : null,
+    detectedFishUpdatedAt: row.detected_fish_updated_at || null,
     currentData: readingRowToCurrentData(latest),
     deltas: await computePondDeltas(db, row.id, latest)
   };
@@ -812,6 +851,14 @@ async function insertTelemetryCore(db, pondId, payload = {}, source = 'sensor') 
     ]
   );
 
+  const fishCount = normalizeOptionalFishCount(payload.fishCount);
+  if (fishCount !== null) {
+    await db.run(
+      'UPDATE ponds SET detected_fish_count = ?, detected_fish_updated_at = ? WHERE id = ?',
+      [fishCount, recordedAt, pondId]
+    );
+  }
+
   const paramsMap = await getParameters(db);
   const triggered = await evaluateAndCreateAlerts(db, pondId, values, paramsMap, recordedAt);
 
@@ -820,6 +867,7 @@ async function insertTelemetryCore(db, pondId, payload = {}, source = 'sensor') 
       id: Number(info.lastID),
       pondId,
       ...values,
+      ...(fishCount !== null ? { fishCount } : {}),
       source,
       recordedAt
     },
@@ -999,6 +1047,30 @@ async function triggerFishFeeder(db, pondId, payload = {}) {
   };
 }
 
+function cameraRowToDict(row) {
+  let detections = null;
+  if (row.detections_json) {
+    try {
+      detections = JSON.parse(row.detections_json);
+    } catch (_err) {
+      detections = null;
+    }
+  }
+  return {
+    id: row.id,
+    pondId: row.pond_id,
+    pondName: row.pond_name,
+    controller: row.controller,
+    cameraModule: row.camera_module,
+    imageDataUrl: row.image_data_url,
+    resolution: row.resolution,
+    sizeBytes: row.size_bytes,
+    fishCount: row.fish_count !== undefined && row.fish_count !== null ? Number(row.fish_count) : null,
+    detections,
+    capturedAt: row.captured_at
+  };
+}
+
 async function getLatestCameraSnapshots(db) {
   const rows = await db.all(`
     SELECT c.*, p.name AS pond_name
@@ -1009,17 +1081,7 @@ async function getLatestCameraSnapshots(db) {
     )
     ORDER BY c.pond_id ASC
   `);
-  return rows.map((row) => ({
-    id: row.id,
-    pondId: row.pond_id,
-    pondName: row.pond_name,
-    controller: row.controller,
-    cameraModule: row.camera_module,
-    imageDataUrl: row.image_data_url,
-    resolution: row.resolution,
-    sizeBytes: row.size_bytes,
-    capturedAt: row.captured_at
-  }));
+  return rows.map(cameraRowToDict);
 }
 
 async function getLatestCameraSnapshot(db, pondId) {
@@ -1036,18 +1098,7 @@ async function getLatestCameraSnapshot(db, pondId) {
     `,
     [pondId]
   );
-  if (!row) return null;
-  return {
-    id: row.id,
-    pondId: row.pond_id,
-    pondName: row.pond_name,
-    controller: row.controller,
-    cameraModule: row.camera_module,
-    imageDataUrl: row.image_data_url,
-    resolution: row.resolution,
-    sizeBytes: row.size_bytes,
-    capturedAt: row.captured_at
-  };
+  return row ? cameraRowToDict(row) : null;
 }
 
 async function saveCameraSnapshot(db, pondId, payload = {}) {
@@ -1069,16 +1120,29 @@ async function saveCameraSnapshot(db, pondId, payload = {}) {
   const sizeBytes = Number.isFinite(Number(payload.sizeBytes))
     ? Number(payload.sizeBytes)
     : Buffer.byteLength(imageDataUrl, 'utf8');
+  const detections = normalizeDetectionsPayload(payload.detections);
+  let fishCount = normalizeOptionalFishCount(payload.fishCount);
+  if (fishCount === null && detections !== null) {
+    fishCount = detections.length;
+  }
+  const detectionsJson = detections !== null ? JSON.stringify(detections) : null;
   const capturedAt = formatIso(utcNow());
 
   const info = await db.run(
     `
       INSERT INTO camera_snapshots (
-        pond_id, controller, camera_module, image_data_url, resolution, size_bytes, captured_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?)
+        pond_id, controller, camera_module, image_data_url, resolution, size_bytes, fish_count, detections_json, captured_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `,
-    [pondId, controller, cameraModule, imageDataUrl, resolution, sizeBytes, capturedAt]
+    [pondId, controller, cameraModule, imageDataUrl, resolution, sizeBytes, fishCount, detectionsJson, capturedAt]
   );
+
+  if (fishCount !== null) {
+    await db.run(
+      'UPDATE ponds SET detected_fish_count = ?, detected_fish_updated_at = ? WHERE id = ?',
+      [fishCount, capturedAt, pondId]
+    );
+  }
 
   return {
     snapshot: {
@@ -1090,9 +1154,45 @@ async function saveCameraSnapshot(db, pondId, payload = {}) {
       imageDataUrl,
       resolution,
       sizeBytes,
+      fishCount,
+      detections,
       capturedAt
-    }
+    },
+    pond: await getPond(db, pondId)
   };
+}
+
+async function updatePondFishCount(db, pondId, payload = {}) {
+  const existing = await db.get('SELECT id FROM ponds WHERE id = ?', [pondId]);
+  if (!existing) {
+    throw new HttpError(404, `Unknown pondId: ${pondId}`);
+  }
+  const hasDetected = Object.prototype.hasOwnProperty.call(payload, 'detectedFishCount') ||
+    Object.prototype.hasOwnProperty.call(payload, 'fishCount');
+  const hasPopulation = Object.prototype.hasOwnProperty.call(payload, 'population');
+  if (!hasDetected && !hasPopulation) {
+    throw new HttpError(400, 'detectedFishCount, fishCount, or population is required');
+  }
+
+  if (hasDetected) {
+    const rawCount = payload.detectedFishCount !== undefined ? payload.detectedFishCount : payload.fishCount;
+    const count = rawCount === null ? null : normalizeOptionalFishCount(rawCount);
+    const updatedAt = count === null ? null : formatIso(utcNow());
+    await db.run(
+      'UPDATE ponds SET detected_fish_count = ?, detected_fish_updated_at = ? WHERE id = ?',
+      [count, updatedAt, pondId]
+    );
+  }
+
+  if (hasPopulation && payload.population !== undefined && payload.population !== null) {
+    const popText = String(payload.population).trim();
+    if (!popText) {
+      throw new HttpError(400, 'population cannot be empty');
+    }
+    await db.run('UPDATE ponds SET population = ? WHERE id = ?', [popText, pondId]);
+  }
+
+  return getPond(db, pondId);
 }
 
 async function createAlert(db, payload = {}) {
@@ -1295,6 +1395,7 @@ module.exports = {
   saveCameraSnapshot,
   triggerFishFeeder,
   updateAlert,
+  updatePondFishCount,
   updateSettings,
   utcNow
 };
